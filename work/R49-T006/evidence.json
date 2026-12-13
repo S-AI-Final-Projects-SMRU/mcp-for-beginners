@@ -1,0 +1,232 @@
+{
+  "task_id": "R49-T006",
+  "environment": {
+    "python_version": "Python 3.14.7",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "test_tool": "Python stdlib unittest (Python 3.14.7)"
+  },
+  "unittest_discovery": {
+    "command": "python3 -m unittest discover -s 11-MCPServerHandsOnLabs/05-MCP-Server/applied-labs/r49-t006 -p \"test_*.py\"",
+    "exit_code": 0,
+    "test_count": 4,
+    "output": "test_before_after_equivalence_across_all_cases (test_example.BaselineAndRefactoredEquivalenceTests.test_before_after_equivalence_across_all_cases) ... ok\ntest_failure_isolation_in_both_baseline_and_refactored (test_example.BaselineAndRefactoredEquivalenceTests.test_failure_isolation_in_both_baseline_and_refactored) ... ok\ntest_refactored_dispatch_uses_validate_tool_request (test_example.BaselineAndRefactoredEquivalenceTests.test_refactored_dispatch_uses_validate_tool_request) ... ok\ntest_valid_add_and_multiply_in_both (test_example.BaselineAndRefactoredEquivalenceTests.test_valid_add_and_multiply_in_both) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK"
+  },
+  "example_cli": {
+    "command": "python3 11-MCPServerHandsOnLabs/05-MCP-Server/applied-labs/r49-t006/example.py",
+    "exit_code": 0,
+    "actual_output": {
+      "add": {
+        "baseline": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 5,
+          "error": null
+        },
+        "refactored": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 5,
+          "error": null
+        }
+      },
+      "multiply": {
+        "baseline": {
+          "ok": true,
+          "is_error": false,
+          "tool": "multiply",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 6,
+          "error": null
+        },
+        "refactored": {
+          "ok": true,
+          "is_error": false,
+          "tool": "multiply",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 6,
+          "error": null
+        }
+      },
+      "unknown_tool": {
+        "baseline": {
+          "ok": false,
+          "is_error": true,
+          "tool": "subtract",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "UNKNOWN_TOOL",
+            "message": "Unknown tool 'subtract'. Allowed tools: add, multiply."
+          }
+        },
+        "refactored": {
+          "ok": false,
+          "is_error": true,
+          "tool": "subtract",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "UNKNOWN_TOOL",
+            "message": "Unknown tool 'subtract'. Allowed tools: add, multiply."
+          }
+        }
+      },
+      "string_argument": {
+        "baseline": {
+          "ok": false,
+          "is_error": true,
+          "tool": "add",
+          "arguments": {
+            "a": "2",
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Argument 'a' must be a finite int or float, got str."
+          }
+        },
+        "refactored": {
+          "ok": false,
+          "is_error": true,
+          "tool": "add",
+          "arguments": {
+            "a": "2",
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Argument 'a' must be a finite int or float, got str."
+          }
+        }
+      }
+    }
+  },
+  "independent_comparison": [
+    {
+      "tool": "add",
+      "a": 2,
+      "b": 3,
+      "expected": 5,
+      "baseline_actual": 5,
+      "refactored_actual": 5,
+      "equivalent": true
+    },
+    {
+      "tool": "multiply",
+      "a": 2,
+      "b": 3,
+      "expected": 6,
+      "baseline_actual": 6,
+      "refactored_actual": 6,
+      "equivalent": true
+    },
+    {
+      "tool": "add",
+      "a": 0,
+      "b": 0,
+      "expected": 0,
+      "baseline_actual": 0,
+      "refactored_actual": 0,
+      "equivalent": true
+    },
+    {
+      "tool": "add",
+      "a": -2.5,
+      "b": 4.0,
+      "expected": 1.5,
+      "baseline_actual": 1.5,
+      "refactored_actual": 1.5,
+      "equivalent": true
+    },
+    {
+      "tool": "multiply",
+      "a": -3,
+      "b": -4,
+      "expected": 12,
+      "baseline_actual": 12,
+      "refactored_actual": 12,
+      "equivalent": true
+    }
+  ],
+  "scenario_probes": [
+    {
+      "scenario": "normal_equivalence",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "add(2, 3) and multiply(2, 3) in baseline and refactored",
+      "expected_output": {
+        "add": 5,
+        "multiply": 6,
+        "equivalent": true
+      },
+      "actual_output": {
+        "add": 5,
+        "multiply": 6,
+        "equivalent": true
+      }
+    },
+    {
+      "scenario": "extracted_validator_used",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "Verify refactored_dispatch invokes validate_tool_request",
+      "expected_output": {
+        "validator_calls": 1,
+        "result": 5
+      },
+      "actual_output": {
+        "validator_calls": 1,
+        "result": 5
+      }
+    },
+    {
+      "scenario": "failure_isolation_equivalence",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "Unknown tool, string, bool, missing, extra args with spy registry",
+      "expected_output": {
+        "baseline_executed": [],
+        "refactored_executed": [],
+        "all_equivalent": true
+      },
+      "actual_output": {
+        "baseline_executed": [],
+        "refactored_executed": [],
+        "all_equivalent": true
+      }
+    }
+  ],
+  "deliberate_failure_check": {
+    "command": "python3 work/R49-T006/deliberate_failure_check.py -v",
+    "actual_exit_code": 1,
+    "expected_vs_actual": "AssertionError: 5 != 999",
+    "output": "test_deliberate_wrong_expected_add_result (__main__.DeliberateWrongResultTest.test_deliberate_wrong_expected_add_result) ... FAIL\n\n======================================================================\nFAIL: test_deliberate_wrong_expected_add_result (__main__.DeliberateWrongResultTest.test_deliberate_wrong_expected_add_result)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/strt56/Desktop/new/mcp-for-beginners/work/R49-T006/deliberate_failure_check.py\", line 29, in test_deliberate_wrong_expected_add_result\n    self.assertEqual(response[\"result\"], 999)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5 != 999\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)"
+  }
+}

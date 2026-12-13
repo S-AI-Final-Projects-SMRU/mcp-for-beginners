@@ -1008,6 +1008,37 @@ After completing this lab, you should have:
 ✅ **Health Monitoring**: Comprehensive health check endpoints  
 ✅ **Testing Strategy**: Local testing and VS Code integration  
 
+## Applied Lab: Baseline vs. Refactored Tool Dispatch (R49-T006)
+
+For a self-contained offline exercise demonstrating how to extract request validation from a baseline dispatcher while proving before/after equivalence, see:
+
+- [Applied Lab Example](./applied-labs/r49-t006/example.py)
+- [Applied Lab Unit Tests](./applied-labs/r49-t006/test_example.py)
+
+### Architecture and Extracted Responsibility
+
+- **Baseline (`baseline_dispatch`):** Implements allowlist checking (`add`, `multiply`), argument-schema validation (`{"a", "b"}`, finite `int | float`, rejecting `bool`, `str`, `NaN`, `inf`), and tool execution inline.
+- **Extracted responsibility (`validate_tool_request`):** Extracts tool-name allowlist checking and argument validation into a single narrow function so validation rules can be tested and maintained independently of dispatch.
+- **Refactored (`refactored_dispatch`):** Delegates validation to `validate_tool_request` and executes the tool only when validation succeeds, preserving the exact JSON contract (`ok`, `is_error`, `tool`, `arguments`, `result`, `error`).
+- **Before/after equivalence:** `test_example.py` runs identical valid, boundary, and invalid inputs through both `baseline_dispatch` and `refactored_dispatch`, asserting full response equality and spy-registry failure isolation.
+- **Simulation boundary:** This is a local in-memory simulation/contract fixture, not a full MCP transport implementation or real PostgreSQL integration.
+
+### Commands and Expected Outputs
+
+Run from the repository root (`Python 3.8+`, standard library only):
+
+```bash
+python3 11-MCPServerHandsOnLabs/05-MCP-Server/applied-labs/r49-t006/example.py
+```
+
+```bash
+python3 -m unittest discover -s 11-MCPServerHandsOnLabs/05-MCP-Server/applied-labs/r49-t006 -p "test_*.py"
+```
+
+- `add(2, 3)` → `ok: true`, `result: 5` (identical in baseline and refactored)
+- `multiply(2, 3)` → `ok: true`, `result: 6` (identical in baseline and refactored)
+- `add(a="2", b=3)` → `ok: false`, `is_error: true`, `result: null`, `error: {"code": "VALIDATION_ERROR", ...}`
+
 ## 🚀 What's Next
 
 Continue with **[Lab 06: Tool Development](../06-Tools/README.md)** to:
