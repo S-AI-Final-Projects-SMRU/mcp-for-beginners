@@ -357,6 +357,81 @@ TIP: use what you learned earlier to construct this server and its tool using a 
 
 [Solution](./solution/README.md)
 
+## Applied Lab: Client-Owned Sampling Consent (R49-T001)
+
+For a self-contained offline exercise in client-side consent control, see:
+
+- [Applied Lab Example](./applied-labs/r49-t001/example.py)
+- [Applied Lab Unit Tests](./applied-labs/r49-t001/test_example.py)
+
+### Lesson Connection and Client Ownership
+
+In MCP sampling, the server sends a `sampling/createMessage` request (with prompt messages and optional `modelPreferences` hints), while the **client** owns user consent, model selection, and LLM execution. The state machine in [example.py](./applied-labs/r49-t001/example.py) models that client boundary: each request starts as `pending`, `approve` is allowed only while `pending` and invokes the local model stub exactly once before marking the request `completed`, `deny` is allowed only while `pending` without invoking the stub, and any repeated or conflicting decision after leaving `pending` is rejected with `InvalidConsentTransitionError` and zero additional stub calls. Even when the server passes `model_hint="gpt-5.1"`, the client-side stub uses its own configured `local-stub-model`, reflecting that server preferences are recommendations rather than commands.
+
+### Execution Commands
+
+Run from the repository root:
+
+```bash
+python3 03-GettingStarted/14-sampling/applied-labs/r49-t001/example.py
+```
+
+Run the unit tests from the repository root:
+
+```bash
+python3 -m unittest discover -s 03-GettingStarted/14-sampling/applied-labs/r49-t001 -p "test_*.py"
+```
+
+### Fixture and Expected Output
+
+The default fixture (`DEFAULT_FIXTURE_REQUEST`, `request_id: "req-blog-summary-001"`) mirrors the blog-post summarization prompt from this lesson and runs both an approval flow and a denial flow locally:
+
+```json
+{
+  "approve_flow": {
+    "initial_state": "pending",
+    "request_id": "req-blog-summary-001",
+    "server_name": "blog-server",
+    "model_hint": "gpt-5.1",
+    "state": "completed",
+    "decision": "approve",
+    "stub_call_count": 1,
+    "history": [
+      "pending",
+      "completed"
+    ],
+    "response": {
+      "role": "assistant",
+      "text": "Deterministic stub abstract: Python was named after Monty Python's Flying Circus rather than the snake.",
+      "model": "local-stub-model",
+      "stop_reason": "endTurn"
+    },
+    "denial_reason": null
+  },
+  "deny_flow": {
+    "initial_state": "pending",
+    "request_id": "req-blog-summary-001",
+    "server_name": "blog-server",
+    "model_hint": "gpt-5.1",
+    "state": "denied",
+    "decision": "deny",
+    "stub_call_count": 0,
+    "history": [
+      "pending",
+      "denied"
+    ],
+    "response": null,
+    "denial_reason": "User declined sampling request in client prompt."
+  }
+}
+```
+
+### Mock and Simulation Limitations
+
+- `DeterministicModelStub` returns fixed in-memory fixture text (`FIXTURE_SUMMARIES`) rather than running inference or token generation.
+- The state machine runs synchronously in memory for a single request object and does not wire MCP JSON-RPC framing, `stdio`/`streamable-http` transports, or persistent storage.
+- What this example does **not** prove: it does not validate real hardware (CPU/GPU memory or throughput), cloud services (network connectivity, Azure OpenAI / LLM provider auth, quotas, billing, or latency), or trained model behaviour (output quality, hallucination rates, prompt adherence, or safety filtering).
+
 ## Key Takeaways
 
 Sampling is a powerful feature that allows the server to delegate tasks to the client when it needs the help of an LLM.
