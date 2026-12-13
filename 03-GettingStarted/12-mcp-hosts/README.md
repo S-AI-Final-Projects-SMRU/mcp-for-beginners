@@ -377,6 +377,77 @@ Different hosts support different transport mechanisms:
 
 ---
 
+## Applied Lab: Host Launch-Configuration Validator (R49-T009)
+
+For a self-contained offline exercise validating MCP host launch configurations (`command`, `args`, `env`) with secret redaction and a three-configuration comparison, see:
+
+- [Applied Lab Directory](./applied-labs/r49-t009/)
+- [Applied Lab Example](./applied-labs/r49-t009/example.py)
+- [Applied Lab Unit Tests](./applied-labs/r49-t009/test_example.py)
+
+### Prerequisites and Commands
+
+- **Prerequisites:** Python `3` (standard library only; no external packages, API keys, or MCP host runtime required).
+
+Run from the repository root:
+
+```bash
+python3 03-GettingStarted/12-mcp-hosts/applied-labs/r49-t009/example.py
+```
+
+```bash
+python3 -m unittest discover -s 03-GettingStarted/12-mcp-hosts/applied-labs/r49-t009 -p "test_*.py"
+```
+
+### Valid Fixture, Expected Redacted Output, and Invalid Example
+
+**Valid Fixture (`VALID_CONFIG`):**
+
+```json
+{
+  "command": "python",
+  "args": ["-m", "server", "--port", "8000"],
+  "env": {
+    "API_KEY": "local-secret-placeholder",
+    "MODE": "development"
+  }
+}
+```
+
+**Expected Redacted Output:**
+
+```json
+{
+  "ok": true,
+  "command": "python",
+  "args": ["-m", "server", "--port", "8000"],
+  "environment_keys": ["API_KEY", "MODE"],
+  "environment_values_redacted": true,
+  "process_launched": false
+}
+```
+
+**Invalid Example (single string instead of `args` list):**
+
+```json
+{
+  "ok": false,
+  "process_launched": false,
+  "error": {
+    "code": "INVALID_ARGS",
+    "message": "Field 'args' must be a list of strings, got str."
+  }
+}
+```
+
+### Three-Configuration Comparison and Trade-Off
+
+`compare_controlled_configurations()` validates three fixed fixtures (`small`: 2 args / 1 env key; `medium`: 4 args / 2 env keys; `large`: 8 args / 4 env keys). Larger configurations require validating and summarizing more argument boundaries and environment keys, while the contract preserves every argument boundary and redacts every environment value (`environment_values_redacted: true`, `process_launched: false`) regardless of size.
+
+> **Simulation note:** This is a local deterministic simulation/mock and does **not** launch the configured process or implement a full MCP host.
+
+---
+
 ## What's Next
 
 - [3.13 - Debugging with MCP Inspector](../13-mcp-inspector/README.md)
