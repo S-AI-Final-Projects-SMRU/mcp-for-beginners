@@ -15,6 +15,44 @@
   "example_cli": {
     "command": "python3 03-GettingStarted/14-sampling/applied-labs/r49-t001/example.py",
     "exit_code": 0,
+    "passed": true,
+    "expected_output": {
+      "approve_flow": {
+        "initial_state": "pending",
+        "request_id": "req-blog-summary-001",
+        "server_name": "blog-server",
+        "model_hint": "gpt-5.1",
+        "state": "completed",
+        "decision": "approve",
+        "stub_call_count": 1,
+        "history": [
+          "pending",
+          "completed"
+        ],
+        "response": {
+          "role": "assistant",
+          "text": "Deterministic stub abstract: Python was named after Monty Python's Flying Circus rather than the snake.",
+          "model": "local-stub-model",
+          "stop_reason": "endTurn"
+        },
+        "denial_reason": null
+      },
+      "deny_flow": {
+        "initial_state": "pending",
+        "request_id": "req-blog-summary-001",
+        "server_name": "blog-server",
+        "model_hint": "gpt-5.1",
+        "state": "denied",
+        "decision": "deny",
+        "stub_call_count": 0,
+        "history": [
+          "pending",
+          "denied"
+        ],
+        "response": null,
+        "denial_reason": "User declined sampling request in client prompt."
+      }
+    },
     "actual_output": {
       "approve_flow": {
         "initial_state": "pending",
@@ -180,6 +218,6 @@
     "input": "approve() once, then deliberately assert stub.call_count == 2",
     "expected_vs_actual": "AssertionError: 1 != 2",
     "passed_expectation_of_failure": true,
-    "output": "test_deliberate_wrong_expected_stub_call_count (__main__.DeliberateWrongExpectationTest.test_deliberate_wrong_expected_stub_call_count) ... FAIL\n\n======================================================================\nFAIL: test_deliberate_wrong_expected_stub_call_count (__main__.DeliberateWrongExpectationTest.test_deliberate_wrong_expected_stub_call_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/strt56/Desktop/new/mcp-for-beginners/work/R49-T001/deliberate_failure_check.py\", line 28, in test_deliberate_wrong_expected_stub_call_count\n    self.assertEqual(stub.call_count, 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=1)"
+    "output": "test_deliberate_wrong_expected_stub_call_count (__main__.DeliberateWrongExpectationTest.test_deliberate_wrong_expected_stub_call_count) ... FAIL\n\n======================================================================\nFAIL: test_deliberate_wrong_expected_stub_call_count (__main__.DeliberateWrongExpectationTest.test_deliberate_wrong_expected_stub_call_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/strt56/Desktop/new/mcp-for-beginners/work/R49-T001/deliberate_failure_check.py\", line 28, in test_deliberate_wrong_expected_stub_call_count\n    self.assertEqual(stub.call_count, 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)"
   }
 }

@@ -38,7 +38,7 @@ OK
 | `boundary_repeated_denial` | `DEFAULT_FIXTURE_REQUEST -> deny() -> deny()` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "denied", "stub_call_count": 0}` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "denied", "stub_call_count": 0}` | `0` |
 | `boundary_conflicting_deny_after_approve` | `DEFAULT_FIXTURE_REQUEST -> approve() -> deny()` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "completed", "decision": "approve", "stub_call_count": 1}` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "completed", "decision": "approve", "stub_call_count": 1}` | `0` |
 | `boundary_conflicting_approve_after_deny` | `DEFAULT_FIXTURE_REQUEST -> deny() -> approve()` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "denied", "decision": "deny", "stub_call_count": 0, "response": null}` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "denied", "decision": "deny", "stub_call_count": 0, "response": null}` | `0` |
-| `deliberate_failure_check` | `approve() once, then deliberately assert stub.call_count == 2` | Nonzero exit (`!= 0`), `AssertionError: 1 != 2` | Exit `1`, `AssertionError: 1 != 2` | `1` |
+| `deliberate_failure_check` | `approve() once, then deliberately assert stub.call_count == 2` | Nonzero exit (`!= 0`), `AssertionError` with `1 != 2` | Exit `1`, `AssertionError: 1 != 2` | `1` |
 
 ## Deliberate Failure Check Output
 
@@ -58,7 +58,7 @@ Traceback (most recent call last):
 AssertionError: 1 != 2
 
 ----------------------------------------------------------------------
-Ran 1 test in 0.003s
+Ran 1 test in 0.000s
 
 FAILED (failures=1)
 ```

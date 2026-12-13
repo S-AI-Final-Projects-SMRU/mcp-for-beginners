@@ -7,7 +7,6 @@ test counts, expected vs actual outputs, and writes evidence artifacts in
 
 from __future__ import annotations
 
-from dataclasses import asdict
 import json
 from pathlib import Path
 import platform
@@ -20,6 +19,42 @@ WORK_DIR = Path(__file__).resolve().parent
 REPO_ROOT = WORK_DIR.parents[1]
 LAB_DIR = REPO_ROOT / "03-GettingStarted" / "14-sampling" / "applied-labs" / "r49-t001"
 DELIBERATE_FAILURE_SCRIPT = WORK_DIR / "deliberate_failure_check.py"
+
+
+EXPECTED_EXAMPLE_CLI_OUTPUT: Dict[str, Any] = {
+    "approve_flow": {
+        "initial_state": "pending",
+        "request_id": "req-blog-summary-001",
+        "server_name": "blog-server",
+        "model_hint": "gpt-5.1",
+        "state": "completed",
+        "decision": "approve",
+        "stub_call_count": 1,
+        "history": ["pending", "completed"],
+        "response": {
+            "role": "assistant",
+            "text": (
+                "Deterministic stub abstract: Python was named after Monty Python's "
+                "Flying Circus rather than the snake."
+            ),
+            "model": "local-stub-model",
+            "stop_reason": "endTurn",
+        },
+        "denial_reason": None,
+    },
+    "deny_flow": {
+        "initial_state": "pending",
+        "request_id": "req-blog-summary-001",
+        "server_name": "blog-server",
+        "model_hint": "gpt-5.1",
+        "state": "denied",
+        "decision": "deny",
+        "stub_call_count": 0,
+        "history": ["pending", "denied"],
+        "response": None,
+        "denial_reason": "User declined sampling request in client prompt.",
+    },
+}
 
 
 def run_fresh_python(code: str) -> subprocess.CompletedProcess[str]:
@@ -114,6 +149,10 @@ def main() -> int:
     if example_proc.returncode != 0:
         raise RuntimeError(f"example.py failed: {example_proc.stderr}")
     example_output = json.loads(example_proc.stdout)
+    if example_output != EXPECTED_EXAMPLE_CLI_OUTPUT:
+        raise AssertionError(
+            f"example.py CLI output mismatch:\nexpected={EXPECTED_EXAMPLE_CLI_OUTPUT}\nactual={example_output}"
+        )
 
     # 3. Run individual scenario probes in fresh processes.
     scenarios: List[Dict[str, Any]] = []
@@ -289,6 +328,11 @@ print(json.dumps({
     )
 
     # 4. Deliberate wrong-result failure scenario in a fresh process.
+    if not DELIBERATE_FAILURE_SCRIPT.is_file():
+        raise FileNotFoundError(
+            f"Deliberate failure script is missing: {DELIBERATE_FAILURE_SCRIPT}"
+        )
+
     failure_cmd = [sys.executable, str(DELIBERATE_FAILURE_SCRIPT.relative_to(REPO_ROOT)), "-v"]
     failure_proc = subprocess.run(
         failure_cmd,
@@ -300,6 +344,18 @@ print(json.dumps({
     failure_output = (failure_proc.stdout + "\n" + failure_proc.stderr).strip()
     if failure_proc.returncode == 0:
         raise RuntimeError("Deliberate failure check unexpectedly exited with 0!")
+    if "AssertionError" not in failure_output or "1 != 2" not in failure_output:
+        raise RuntimeError(
+            "Deliberate failure check exited nonzero without expected AssertionError '1 != 2':\n"
+            f"{failure_output}"
+        )
+
+    assertion_match = re.search(r"^AssertionError:.*$", failure_output, re.MULTILINE)
+    if assertion_match is None or "1 != 2" not in assertion_match.group(0):
+        raise RuntimeError(
+            f"Could not extract expected AssertionError line from output:\n{failure_output}"
+        )
+    actual_failure_summary = assertion_match.group(0).strip()
 
     evidence: Dict[str, Any] = {
         "task_id": "R49-T001",
@@ -318,6 +374,8 @@ print(json.dumps({
         "example_cli": {
             "command": "python3 03-GettingStarted/14-sampling/applied-labs/r49-t001/example.py",
             "exit_code": example_proc.returncode,
+            "passed": example_output == EXPECTED_EXAMPLE_CLI_OUTPUT,
+            "expected_output": EXPECTED_EXAMPLE_CLI_OUTPUT,
             "actual_output": example_output,
         },
         "scenario_probes": scenarios,
@@ -326,8 +384,12 @@ print(json.dumps({
             "expected_exit_code": "nonzero (!= 0)",
             "actual_exit_code": failure_proc.returncode,
             "input": "approve() once, then deliberately assert stub.call_count == 2",
-            "expected_vs_actual": "AssertionError: 1 != 2",
-            "passed_expectation_of_failure": failure_proc.returncode != 0,
+            "expected_vs_actual": actual_failure_summary,
+            "passed_expectation_of_failure": (
+                failure_proc.returncode != 0
+                and "AssertionError" in failure_output
+                and "1 != 2" in failure_output
+            ),
             "output": failure_output,
         },
     }
@@ -367,7 +429,7 @@ print(json.dumps({
 
     md_lines.extend(
         [
-            f"| `deliberate_failure_check` | `{evidence['deliberate_failure_check']['input']}` | Nonzero exit (`!= 0`), `AssertionError: 1 != 2` | Exit `{failure_proc.returncode}`, `AssertionError: 1 != 2` | `{failure_proc.returncode}` |",
+            f"| `deliberate_failure_check` | `{evidence['deliberate_failure_check']['input']}` | Nonzero exit (`!= 0`), `AssertionError` with `1 != 2` | Exit `{failure_proc.returncode}`, `{actual_failure_summary}` | `{failure_proc.returncode}` |",
             "",
             "## Deliberate Failure Check Output",
             "",
