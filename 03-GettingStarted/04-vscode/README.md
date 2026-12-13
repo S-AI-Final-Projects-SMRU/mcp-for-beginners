@@ -114,6 +114,91 @@ Try adding a server entry to your *mcp.json* file and make sure you can start/st
 
 [Solution](./solution/README.md)
 
+## Applied Lab: Local Launch-Configuration Validator (R49-T007)
+
+For a self-contained offline exercise validating VS Code MCP launch configurations (`command`, `args`, `env`) with secret redaction, see:
+
+- [Applied Lab Example](./applied-labs/r49-t007/example.py)
+- [Applied Lab Unit Tests](./applied-labs/r49-t007/test_example.py)
+
+### Purpose and Validation Rules
+
+- **Argument boundaries:** `args` must be a JSON array/list of strings (`["-m", "server", "--port", "8000"]`); a single string is rejected, and argument boundaries are preserved without joining into a shell command.
+- **Environment-key reporting and redaction:** `env` keys are extracted into `environment_keys`, while environment values are never returned, logged, or exposed in errors (`environment_values_redacted: true`).
+- **No process launch:** The validator inspects the configuration in memory and never executes `command` (`subprocess.run`, `subprocess.Popen`, or `os.system` are never called).
+- **Simulation boundary:** This is a local configuration-validation fixture, not a complete VS Code or GitHub Copilot Agent mode implementation.
+
+### Execution Commands
+
+Run from the repository root (`Python 3.8+`, standard library only):
+
+```bash
+python3 03-GettingStarted/04-vscode/applied-labs/r49-t007/example.py
+```
+
+```bash
+python3 -m unittest discover -s 03-GettingStarted/04-vscode/applied-labs/r49-t007 -p "test_*.py"
+```
+
+### Worked Example Input, Expected Output, and Failure Examples
+
+**Worked Input (`WORKED_EXAMPLE_INPUT`):**
+
+```json
+{
+  "command": "python",
+  "args": ["-m", "server", "--port", "8000"],
+  "env": {
+    "API_KEY": "secret-example-value",
+    "MODE": "development"
+  }
+}
+```
+
+**Expected Output:**
+
+```json
+{
+  "ok": true,
+  "command": "python",
+  "args": [
+    "-m",
+    "server",
+    "--port",
+    "8000"
+  ],
+  "environment_keys": [
+    "API_KEY",
+    "MODE"
+  ],
+  "environment_values_redacted": true
+}
+```
+
+**Missing-command failure:**
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "INVALID_COMMAND",
+    "message": "Field 'command' must be a non-empty string."
+  }
+}
+```
+
+**Single-string argument failure:**
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "INVALID_ARGS",
+    "message": "Field 'args' must be a list of strings, got str."
+  }
+}
+```
+
 ## Key Takeaways
 
 The takeaways from this chapter is the following:

@@ -1,0 +1,164 @@
+{
+  "task_id": "R49-T007",
+  "environment": {
+    "python_version": "Python 3.14.7",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "test_tool": "Python stdlib unittest (Python 3.14.7)"
+  },
+  "unittest_discovery": {
+    "command": "python3 -m unittest discover -s 03-GettingStarted/04-vscode/applied-labs/r49-t007 -p \"test_*.py\"",
+    "exit_code": 0,
+    "test_count": 5,
+    "output": "test_args_validation_and_boundary_preservation (test_example.LaunchConfigValidatorTests.test_args_validation_and_boundary_preservation) ... ok\ntest_env_validation_and_secret_redaction_on_errors (test_example.LaunchConfigValidatorTests.test_env_validation_and_secret_redaction_on_errors) ... ok\ntest_missing_and_empty_command_fail (test_example.LaunchConfigValidatorTests.test_missing_and_empty_command_fail) ... ok\ntest_validator_never_launches_processes (test_example.LaunchConfigValidatorTests.test_validator_never_launches_processes) ... ok\ntest_worked_example_matches_expected_output_exactly (test_example.LaunchConfigValidatorTests.test_worked_example_matches_expected_output_exactly) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK"
+  },
+  "example_cli": {
+    "command": "python3 03-GettingStarted/04-vscode/applied-labs/r49-t007/example.py",
+    "exit_code": 0,
+    "passed": true,
+    "expected_output": {
+      "ok": true,
+      "command": "python",
+      "args": [
+        "-m",
+        "server",
+        "--port",
+        "8000"
+      ],
+      "environment_keys": [
+        "API_KEY",
+        "MODE"
+      ],
+      "environment_values_redacted": true
+    },
+    "actual_output": {
+      "ok": true,
+      "command": "python",
+      "args": [
+        "-m",
+        "server",
+        "--port",
+        "8000"
+      ],
+      "environment_keys": [
+        "API_KEY",
+        "MODE"
+      ],
+      "environment_values_redacted": true
+    }
+  },
+  "scenario_probes": [
+    {
+      "scenario": "worked_example_redacted",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "WORKED_EXAMPLE_INPUT (command='python', args=['-m','server','--port','8000'], env keys API_KEY/MODE)",
+      "expected_output": {
+        "ok": true,
+        "command": "python",
+        "args": [
+          "-m",
+          "server",
+          "--port",
+          "8000"
+        ],
+        "environment_keys": [
+          "API_KEY",
+          "MODE"
+        ],
+        "environment_values_redacted": true,
+        "secret_leaked": false
+      },
+      "actual_output": {
+        "ok": true,
+        "command": "python",
+        "args": [
+          "-m",
+          "server",
+          "--port",
+          "8000"
+        ],
+        "environment_keys": [
+          "API_KEY",
+          "MODE"
+        ],
+        "environment_values_redacted": true,
+        "secret_leaked": false
+      }
+    },
+    {
+      "scenario": "missing_command_rejected",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{'args': ['-m', 'server'], 'env': {}}",
+      "expected_output": {
+        "ok": false,
+        "error_code": "INVALID_COMMAND"
+      },
+      "actual_output": {
+        "ok": false,
+        "error_code": "INVALID_COMMAND"
+      }
+    },
+    {
+      "scenario": "string_args_rejected",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{'command': 'python', 'args': '-m server --port 8000', 'env': {}}",
+      "expected_output": {
+        "ok": false,
+        "error_code": "INVALID_ARGS"
+      },
+      "actual_output": {
+        "ok": false,
+        "error_code": "INVALID_ARGS"
+      }
+    },
+    {
+      "scenario": "argument_boundaries_preserved",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{'command': 'python', 'args': ['--label', 'hello world'], 'env': {}}",
+      "expected_output": {
+        "ok": true,
+        "args": [
+          "--label",
+          "hello world"
+        ]
+      },
+      "actual_output": {
+        "ok": true,
+        "args": [
+          "--label",
+          "hello world"
+        ]
+      }
+    },
+    {
+      "scenario": "no_process_launched",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "Spy subprocess.run, subprocess.Popen, os.system",
+      "expected_output": {
+        "run_calls": 0,
+        "popen_calls": 0,
+        "system_calls": 0
+      },
+      "actual_output": {
+        "run_calls": 0,
+        "popen_calls": 0,
+        "system_calls": 0
+      }
+    }
+  ],
+  "deliberate_failure_check": {
+    "command": "python3 work/R49-T007/deliberate_failure_check.py -v",
+    "actual_exit_code": 1,
+    "expected_vs_actual": "AssertionError: 'python' != 'node'",
+    "output": "test_deliberate_wrong_expected_command (__main__.DeliberateWrongOutputTest.test_deliberate_wrong_expected_command) ... FAIL\n\n======================================================================\nFAIL: test_deliberate_wrong_expected_command (__main__.DeliberateWrongOutputTest.test_deliberate_wrong_expected_command)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/strt56/Desktop/new/mcp-for-beginners/work/R49-T007/deliberate_failure_check.py\", line 21, in test_deliberate_wrong_expected_command\n    self.assertEqual(actual[\"command\"], \"node\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'python' != 'node'\n- python\n+ node\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)"
+  }
+}
