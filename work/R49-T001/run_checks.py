@@ -23,14 +23,18 @@ DELIBERATE_FAILURE_SCRIPT = WORK_DIR / "deliberate_failure_check.py"
 
 EXPECTED_EXAMPLE_CLI_OUTPUT: Dict[str, Any] = {
     "approve_flow": {
-        "initial_state": "pending",
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
         "request_id": "req-blog-summary-001",
         "server_name": "blog-server",
         "model_hint": "gpt-5.1",
-        "state": "completed",
-        "decision": "approve",
+        "consent_status": "approved",
+        "request_status": "completed",
         "stub_call_count": 1,
-        "history": ["pending", "completed"],
+        "history": [
+            {"consent_status": "pending", "request_status": "pending"},
+            {"consent_status": "approved", "request_status": "completed"},
+        ],
         "response": {
             "role": "assistant",
             "text": (
@@ -43,14 +47,18 @@ EXPECTED_EXAMPLE_CLI_OUTPUT: Dict[str, Any] = {
         "denial_reason": None,
     },
     "deny_flow": {
-        "initial_state": "pending",
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
         "request_id": "req-blog-summary-001",
         "server_name": "blog-server",
         "model_hint": "gpt-5.1",
-        "state": "denied",
-        "decision": "deny",
+        "consent_status": "denied",
+        "request_status": "pending",
         "stub_call_count": 0,
-        "history": ["pending", "denied"],
+        "history": [
+            {"consent_status": "pending", "request_status": "pending"},
+            {"consent_status": "denied", "request_status": "pending"},
+        ],
         "response": None,
         "denial_reason": "User declined sampling request in client prompt.",
     },
@@ -162,9 +170,10 @@ def main() -> int:
             name="normal_approval",
             input_desc="DEFAULT_FIXTURE_REQUEST -> approve()",
             expected={
-                "initial_state": "pending",
-                "final_state": "completed",
-                "decision": "approve",
+                "initial_consent_status": "pending",
+                "initial_request_status": "pending",
+                "consent_status": "approved",
+                "request_status": "completed",
                 "stub_call_count": 1,
                 "response_model": "local-stub-model",
                 "response_stop_reason": "endTurn",
@@ -172,12 +181,14 @@ def main() -> int:
             probe_body="""
 stub = example.DeterministicModelStub()
 m = example.SamplingConsentMachine(example.DEFAULT_FIXTURE_REQUEST, stub)
-initial = m.state
+initial_consent = m.consent_status
+initial_request = m.request_status
 resp = m.approve()
 print(json.dumps({
-    "initial_state": initial,
-    "final_state": m.state,
-    "decision": m.decision,
+    "initial_consent_status": initial_consent,
+    "initial_request_status": initial_request,
+    "consent_status": m.consent_status,
+    "request_status": m.request_status,
     "stub_call_count": stub.call_count,
     "response_model": resp.model,
     "response_stop_reason": resp.stop_reason,
@@ -191,21 +202,24 @@ print(json.dumps({
             name="normal_denial",
             input_desc="DEFAULT_FIXTURE_REQUEST -> deny()",
             expected={
-                "initial_state": "pending",
-                "final_state": "denied",
-                "decision": "deny",
+                "initial_consent_status": "pending",
+                "initial_request_status": "pending",
+                "consent_status": "denied",
+                "request_status": "pending",
                 "stub_call_count": 0,
                 "response": None,
             },
             probe_body="""
 stub = example.DeterministicModelStub()
 m = example.SamplingConsentMachine(example.DEFAULT_FIXTURE_REQUEST, stub)
-initial = m.state
+initial_consent = m.consent_status
+initial_request = m.request_status
 m.deny(reason="User declined")
 print(json.dumps({
-    "initial_state": initial,
-    "final_state": m.state,
-    "decision": m.decision,
+    "initial_consent_status": initial_consent,
+    "initial_request_status": initial_request,
+    "consent_status": m.consent_status,
+    "request_status": m.request_status,
     "stub_call_count": stub.call_count,
     "response": m.response,
 }))
@@ -219,7 +233,8 @@ print(json.dumps({
             input_desc="DEFAULT_FIXTURE_REQUEST -> approve() -> approve()",
             expected={
                 "rejected_with": "InvalidConsentTransitionError",
-                "final_state": "completed",
+                "consent_status": "approved",
+                "request_status": "completed",
                 "stub_call_count": 1,
             },
             probe_body="""
@@ -233,7 +248,8 @@ except example.InvalidConsentTransitionError as exc:
     rejected_with = type(exc).__name__
 print(json.dumps({
     "rejected_with": rejected_with,
-    "final_state": m.state,
+    "consent_status": m.consent_status,
+    "request_status": m.request_status,
     "stub_call_count": stub.call_count,
 }))
 """,
@@ -246,7 +262,8 @@ print(json.dumps({
             input_desc="DEFAULT_FIXTURE_REQUEST -> deny() -> deny()",
             expected={
                 "rejected_with": "InvalidConsentTransitionError",
-                "final_state": "denied",
+                "consent_status": "denied",
+                "request_status": "pending",
                 "stub_call_count": 0,
             },
             probe_body="""
@@ -260,7 +277,8 @@ except example.InvalidConsentTransitionError as exc:
     rejected_with = type(exc).__name__
 print(json.dumps({
     "rejected_with": rejected_with,
-    "final_state": m.state,
+    "consent_status": m.consent_status,
+    "request_status": m.request_status,
     "stub_call_count": stub.call_count,
 }))
 """,
@@ -273,8 +291,8 @@ print(json.dumps({
             input_desc="DEFAULT_FIXTURE_REQUEST -> approve() -> deny()",
             expected={
                 "rejected_with": "InvalidConsentTransitionError",
-                "final_state": "completed",
-                "decision": "approve",
+                "consent_status": "approved",
+                "request_status": "completed",
                 "stub_call_count": 1,
             },
             probe_body="""
@@ -288,8 +306,8 @@ except example.InvalidConsentTransitionError as exc:
     rejected_with = type(exc).__name__
 print(json.dumps({
     "rejected_with": rejected_with,
-    "final_state": m.state,
-    "decision": m.decision,
+    "consent_status": m.consent_status,
+    "request_status": m.request_status,
     "stub_call_count": stub.call_count,
 }))
 """,
@@ -302,8 +320,8 @@ print(json.dumps({
             input_desc="DEFAULT_FIXTURE_REQUEST -> deny() -> approve()",
             expected={
                 "rejected_with": "InvalidConsentTransitionError",
-                "final_state": "denied",
-                "decision": "deny",
+                "consent_status": "denied",
+                "request_status": "pending",
                 "stub_call_count": 0,
                 "response": None,
             },
@@ -318,8 +336,8 @@ except example.InvalidConsentTransitionError as exc:
     rejected_with = type(exc).__name__
 print(json.dumps({
     "rejected_with": rejected_with,
-    "final_state": m.state,
-    "decision": m.decision,
+    "consent_status": m.consent_status,
+    "request_status": m.request_status,
     "stub_call_count": stub.call_count,
     "response": m.response,
 }))

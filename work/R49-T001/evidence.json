@@ -10,7 +10,7 @@
     "command": "python3 -m unittest discover -s 03-GettingStarted/14-sampling/applied-labs/r49-t001 -p \"test_*.py\"",
     "exit_code": 0,
     "test_count": 8,
-    "output": "test_approve_while_pending_invokes_stub_once_and_completes (test_example.SamplingConsentMachineTests.test_approve_while_pending_invokes_stub_once_and_completes) ... ok\ntest_conflicting_approval_after_denial_is_rejected_without_stub_call (test_example.SamplingConsentMachineTests.test_conflicting_approval_after_denial_is_rejected_without_stub_call) ... ok\ntest_conflicting_denial_after_completion_is_rejected_without_extra_call (test_example.SamplingConsentMachineTests.test_conflicting_denial_after_completion_is_rejected_without_extra_call) ... ok\ntest_demo_runner_is_deterministic (test_example.SamplingConsentMachineTests.test_demo_runner_is_deterministic) ... ok\ntest_deny_while_pending_never_invokes_stub (test_example.SamplingConsentMachineTests.test_deny_while_pending_never_invokes_stub) ... ok\ntest_initial_state_is_pending_with_zero_stub_calls (test_example.SamplingConsentMachineTests.test_initial_state_is_pending_with_zero_stub_calls) ... ok\ntest_repeated_approval_after_completion_is_rejected_without_extra_call (test_example.SamplingConsentMachineTests.test_repeated_approval_after_completion_is_rejected_without_extra_call) ... ok\ntest_repeated_denial_is_rejected_without_stub_call (test_example.SamplingConsentMachineTests.test_repeated_denial_is_rejected_without_stub_call) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK"
+    "output": "test_approve_while_pending_sets_approved_and_completed_with_one_call (test_example.SamplingConsentMachineTests.test_approve_while_pending_sets_approved_and_completed_with_one_call) ... ok\ntest_conflicting_approval_after_denial_is_rejected_without_stub_call (test_example.SamplingConsentMachineTests.test_conflicting_approval_after_denial_is_rejected_without_stub_call) ... ok\ntest_conflicting_denial_after_approval_is_rejected_without_extra_call (test_example.SamplingConsentMachineTests.test_conflicting_denial_after_approval_is_rejected_without_extra_call) ... ok\ntest_demo_runner_is_deterministic (test_example.SamplingConsentMachineTests.test_demo_runner_is_deterministic) ... ok\ntest_deny_while_pending_sets_denied_without_execution_or_stub_call (test_example.SamplingConsentMachineTests.test_deny_while_pending_sets_denied_without_execution_or_stub_call) ... ok\ntest_initial_statuses_are_pending_with_zero_stub_calls (test_example.SamplingConsentMachineTests.test_initial_statuses_are_pending_with_zero_stub_calls) ... ok\ntest_repeated_approval_is_rejected_without_extra_call (test_example.SamplingConsentMachineTests.test_repeated_approval_is_rejected_without_extra_call) ... ok\ntest_repeated_denial_is_rejected_without_stub_call (test_example.SamplingConsentMachineTests.test_repeated_denial_is_rejected_without_stub_call) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK"
   },
   "example_cli": {
     "command": "python3 03-GettingStarted/14-sampling/applied-labs/r49-t001/example.py",
@@ -18,16 +18,23 @@
     "passed": true,
     "expected_output": {
       "approve_flow": {
-        "initial_state": "pending",
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
         "request_id": "req-blog-summary-001",
         "server_name": "blog-server",
         "model_hint": "gpt-5.1",
-        "state": "completed",
-        "decision": "approve",
+        "consent_status": "approved",
+        "request_status": "completed",
         "stub_call_count": 1,
         "history": [
-          "pending",
-          "completed"
+          {
+            "consent_status": "pending",
+            "request_status": "pending"
+          },
+          {
+            "consent_status": "approved",
+            "request_status": "completed"
+          }
         ],
         "response": {
           "role": "assistant",
@@ -38,16 +45,23 @@
         "denial_reason": null
       },
       "deny_flow": {
-        "initial_state": "pending",
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
         "request_id": "req-blog-summary-001",
         "server_name": "blog-server",
         "model_hint": "gpt-5.1",
-        "state": "denied",
-        "decision": "deny",
+        "consent_status": "denied",
+        "request_status": "pending",
         "stub_call_count": 0,
         "history": [
-          "pending",
-          "denied"
+          {
+            "consent_status": "pending",
+            "request_status": "pending"
+          },
+          {
+            "consent_status": "denied",
+            "request_status": "pending"
+          }
         ],
         "response": null,
         "denial_reason": "User declined sampling request in client prompt."
@@ -55,16 +69,23 @@
     },
     "actual_output": {
       "approve_flow": {
-        "initial_state": "pending",
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
         "request_id": "req-blog-summary-001",
         "server_name": "blog-server",
         "model_hint": "gpt-5.1",
-        "state": "completed",
-        "decision": "approve",
+        "consent_status": "approved",
+        "request_status": "completed",
         "stub_call_count": 1,
         "history": [
-          "pending",
-          "completed"
+          {
+            "consent_status": "pending",
+            "request_status": "pending"
+          },
+          {
+            "consent_status": "approved",
+            "request_status": "completed"
+          }
         ],
         "response": {
           "role": "assistant",
@@ -75,16 +96,23 @@
         "denial_reason": null
       },
       "deny_flow": {
-        "initial_state": "pending",
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
         "request_id": "req-blog-summary-001",
         "server_name": "blog-server",
         "model_hint": "gpt-5.1",
-        "state": "denied",
-        "decision": "deny",
+        "consent_status": "denied",
+        "request_status": "pending",
         "stub_call_count": 0,
         "history": [
-          "pending",
-          "denied"
+          {
+            "consent_status": "pending",
+            "request_status": "pending"
+          },
+          {
+            "consent_status": "denied",
+            "request_status": "pending"
+          }
         ],
         "response": null,
         "denial_reason": "User declined sampling request in client prompt."
@@ -99,17 +127,19 @@
       "passed": true,
       "input": "DEFAULT_FIXTURE_REQUEST -> approve()",
       "expected_output": {
-        "initial_state": "pending",
-        "final_state": "completed",
-        "decision": "approve",
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "consent_status": "approved",
+        "request_status": "completed",
         "stub_call_count": 1,
         "response_model": "local-stub-model",
         "response_stop_reason": "endTurn"
       },
       "actual_output": {
-        "initial_state": "pending",
-        "final_state": "completed",
-        "decision": "approve",
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "consent_status": "approved",
+        "request_status": "completed",
         "stub_call_count": 1,
         "response_model": "local-stub-model",
         "response_stop_reason": "endTurn"
@@ -122,16 +152,18 @@
       "passed": true,
       "input": "DEFAULT_FIXTURE_REQUEST -> deny()",
       "expected_output": {
-        "initial_state": "pending",
-        "final_state": "denied",
-        "decision": "deny",
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "consent_status": "denied",
+        "request_status": "pending",
         "stub_call_count": 0,
         "response": null
       },
       "actual_output": {
-        "initial_state": "pending",
-        "final_state": "denied",
-        "decision": "deny",
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "consent_status": "denied",
+        "request_status": "pending",
         "stub_call_count": 0,
         "response": null
       }
@@ -144,12 +176,14 @@
       "input": "DEFAULT_FIXTURE_REQUEST -> approve() -> approve()",
       "expected_output": {
         "rejected_with": "InvalidConsentTransitionError",
-        "final_state": "completed",
+        "consent_status": "approved",
+        "request_status": "completed",
         "stub_call_count": 1
       },
       "actual_output": {
         "rejected_with": "InvalidConsentTransitionError",
-        "final_state": "completed",
+        "consent_status": "approved",
+        "request_status": "completed",
         "stub_call_count": 1
       }
     },
@@ -161,12 +195,14 @@
       "input": "DEFAULT_FIXTURE_REQUEST -> deny() -> deny()",
       "expected_output": {
         "rejected_with": "InvalidConsentTransitionError",
-        "final_state": "denied",
+        "consent_status": "denied",
+        "request_status": "pending",
         "stub_call_count": 0
       },
       "actual_output": {
         "rejected_with": "InvalidConsentTransitionError",
-        "final_state": "denied",
+        "consent_status": "denied",
+        "request_status": "pending",
         "stub_call_count": 0
       }
     },
@@ -178,14 +214,14 @@
       "input": "DEFAULT_FIXTURE_REQUEST -> approve() -> deny()",
       "expected_output": {
         "rejected_with": "InvalidConsentTransitionError",
-        "final_state": "completed",
-        "decision": "approve",
+        "consent_status": "approved",
+        "request_status": "completed",
         "stub_call_count": 1
       },
       "actual_output": {
         "rejected_with": "InvalidConsentTransitionError",
-        "final_state": "completed",
-        "decision": "approve",
+        "consent_status": "approved",
+        "request_status": "completed",
         "stub_call_count": 1
       }
     },
@@ -197,15 +233,15 @@
       "input": "DEFAULT_FIXTURE_REQUEST -> deny() -> approve()",
       "expected_output": {
         "rejected_with": "InvalidConsentTransitionError",
-        "final_state": "denied",
-        "decision": "deny",
+        "consent_status": "denied",
+        "request_status": "pending",
         "stub_call_count": 0,
         "response": null
       },
       "actual_output": {
         "rejected_with": "InvalidConsentTransitionError",
-        "final_state": "denied",
-        "decision": "deny",
+        "consent_status": "denied",
+        "request_status": "pending",
         "stub_call_count": 0,
         "response": null
       }

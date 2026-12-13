@@ -12,9 +12,12 @@ from dataclasses import asdict, dataclass
 import json
 from typing import Dict, List, Optional
 
-PENDING = "pending"
-COMPLETED = "completed"
-DENIED = "denied"
+CONSENT_PENDING = "pending"
+CONSENT_APPROVED = "approved"
+CONSENT_DENIED = "denied"
+
+REQUEST_PENDING = "pending"
+REQUEST_COMPLETED = "completed"
 
 DEFAULT_CLIENT_MODEL = "local-stub-model"
 
@@ -90,49 +93,67 @@ class SamplingConsentMachine:
     ) -> None:
         self.request = request
         self.model_stub = model_stub
-        self.state: str = PENDING
-        self.decision: Optional[str] = None
+        self.consent_status: str = CONSENT_PENDING
+        self.request_status: str = REQUEST_PENDING
         self.response: Optional[SamplingResponse] = None
         self.denial_reason: Optional[str] = None
-        self.history: List[str] = [PENDING]
+        self.history: List[Dict[str, str]] = [
+            {
+                "consent_status": CONSENT_PENDING,
+                "request_status": REQUEST_PENDING,
+            }
+        ]
 
     def approve(self) -> SamplingResponse:
-        """Approve a pending request, call the model stub once, and complete it."""
-        if self.state != PENDING:
+        """Approve a pending request, call the model stub once, and complete execution."""
+        if self.consent_status != CONSENT_PENDING:
             raise InvalidConsentTransitionError(
-                f"Cannot approve request '{self.request.request_id}' from state '{self.state}'."
+                f"Cannot approve request '{self.request.request_id}' when "
+                f"consent_status is '{self.consent_status}' and "
+                f"request_status is '{self.request_status}'."
             )
 
         response = self.model_stub.generate(self.request)
-        self.decision = "approve"
+        self.consent_status = CONSENT_APPROVED
+        self.request_status = REQUEST_COMPLETED
         self.response = response
-        self.state = COMPLETED
-        self.history.append(COMPLETED)
+        self.history.append(
+            {
+                "consent_status": CONSENT_APPROVED,
+                "request_status": REQUEST_COMPLETED,
+            }
+        )
         return response
 
     def deny(self, reason: str = "Client denied delegated sampling.") -> Dict[str, object]:
-        """Deny a pending request without invoking the model stub."""
-        if self.state != PENDING:
+        """Deny a pending request without invoking the model stub or executing the request."""
+        if self.consent_status != CONSENT_PENDING:
             raise InvalidConsentTransitionError(
-                f"Cannot deny request '{self.request.request_id}' from state '{self.state}'."
+                f"Cannot deny request '{self.request.request_id}' when "
+                f"consent_status is '{self.consent_status}' and "
+                f"request_status is '{self.request_status}'."
             )
 
-        self.decision = "deny"
+        self.consent_status = CONSENT_DENIED
         self.denial_reason = reason
-        self.state = DENIED
-        self.history.append(DENIED)
+        self.history.append(
+            {
+                "consent_status": CONSENT_DENIED,
+                "request_status": self.request_status,
+            }
+        )
         return self.summary()
 
     def summary(self) -> Dict[str, object]:
-        """Return a JSON-serializable snapshot of the request and consent state."""
+        """Return a JSON-serializable snapshot of consent and request status."""
         return {
             "request_id": self.request.request_id,
             "server_name": self.request.server_name,
             "model_hint": self.request.model_hint,
-            "state": self.state,
-            "decision": self.decision,
+            "consent_status": self.consent_status,
+            "request_status": self.request_status,
             "stub_call_count": self.model_stub.call_count,
-            "history": list(self.history),
+            "history": [dict(entry) for entry in self.history],
             "response": asdict(self.response) if self.response is not None else None,
             "denial_reason": self.denial_reason,
         }
@@ -159,20 +180,24 @@ def run_demo(scenario: str = "both") -> Dict[str, object]:
     if scenario in ("approve", "both"):
         approve_stub = DeterministicModelStub()
         approve_machine = SamplingConsentMachine(DEFAULT_FIXTURE_REQUEST, approve_stub)
-        initial_state = approve_machine.state
+        initial_consent_status = approve_machine.consent_status
+        initial_request_status = approve_machine.request_status
         approve_machine.approve()
         results["approve_flow"] = {
-            "initial_state": initial_state,
+            "initial_consent_status": initial_consent_status,
+            "initial_request_status": initial_request_status,
             **approve_machine.summary(),
         }
 
     if scenario in ("deny", "both"):
         deny_stub = DeterministicModelStub()
         deny_machine = SamplingConsentMachine(DEFAULT_FIXTURE_REQUEST, deny_stub)
-        initial_state = deny_machine.state
+        initial_consent_status = deny_machine.consent_status
+        initial_request_status = deny_machine.request_status
         deny_machine.deny(reason="User declined sampling request in client prompt.")
         results["deny_flow"] = {
-            "initial_state": initial_state,
+            "initial_consent_status": initial_consent_status,
+            "initial_request_status": initial_request_status,
             **deny_machine.summary(),
         }
 

@@ -13,13 +13,13 @@
 - Test count: `8`
 
 ```text
-test_approve_while_pending_invokes_stub_once_and_completes (test_example.SamplingConsentMachineTests.test_approve_while_pending_invokes_stub_once_and_completes) ... ok
+test_approve_while_pending_sets_approved_and_completed_with_one_call (test_example.SamplingConsentMachineTests.test_approve_while_pending_sets_approved_and_completed_with_one_call) ... ok
 test_conflicting_approval_after_denial_is_rejected_without_stub_call (test_example.SamplingConsentMachineTests.test_conflicting_approval_after_denial_is_rejected_without_stub_call) ... ok
-test_conflicting_denial_after_completion_is_rejected_without_extra_call (test_example.SamplingConsentMachineTests.test_conflicting_denial_after_completion_is_rejected_without_extra_call) ... ok
+test_conflicting_denial_after_approval_is_rejected_without_extra_call (test_example.SamplingConsentMachineTests.test_conflicting_denial_after_approval_is_rejected_without_extra_call) ... ok
 test_demo_runner_is_deterministic (test_example.SamplingConsentMachineTests.test_demo_runner_is_deterministic) ... ok
-test_deny_while_pending_never_invokes_stub (test_example.SamplingConsentMachineTests.test_deny_while_pending_never_invokes_stub) ... ok
-test_initial_state_is_pending_with_zero_stub_calls (test_example.SamplingConsentMachineTests.test_initial_state_is_pending_with_zero_stub_calls) ... ok
-test_repeated_approval_after_completion_is_rejected_without_extra_call (test_example.SamplingConsentMachineTests.test_repeated_approval_after_completion_is_rejected_without_extra_call) ... ok
+test_deny_while_pending_sets_denied_without_execution_or_stub_call (test_example.SamplingConsentMachineTests.test_deny_while_pending_sets_denied_without_execution_or_stub_call) ... ok
+test_initial_statuses_are_pending_with_zero_stub_calls (test_example.SamplingConsentMachineTests.test_initial_statuses_are_pending_with_zero_stub_calls) ... ok
+test_repeated_approval_is_rejected_without_extra_call (test_example.SamplingConsentMachineTests.test_repeated_approval_is_rejected_without_extra_call) ... ok
 test_repeated_denial_is_rejected_without_stub_call (test_example.SamplingConsentMachineTests.test_repeated_denial_is_rejected_without_stub_call) ... ok
 
 ----------------------------------------------------------------------
@@ -32,12 +32,12 @@ OK
 
 | Scenario | Input | Expected Output | Actual Output | Exit Code |
 | --- | --- | --- | --- | --- |
-| `normal_approval` | `DEFAULT_FIXTURE_REQUEST -> approve()` | `{"initial_state": "pending", "final_state": "completed", "decision": "approve", "stub_call_count": 1, "response_model": "local-stub-model", "response_stop_reason": "endTurn"}` | `{"initial_state": "pending", "final_state": "completed", "decision": "approve", "stub_call_count": 1, "response_model": "local-stub-model", "response_stop_reason": "endTurn"}` | `0` |
-| `normal_denial` | `DEFAULT_FIXTURE_REQUEST -> deny()` | `{"initial_state": "pending", "final_state": "denied", "decision": "deny", "stub_call_count": 0, "response": null}` | `{"initial_state": "pending", "final_state": "denied", "decision": "deny", "stub_call_count": 0, "response": null}` | `0` |
-| `boundary_repeated_approval` | `DEFAULT_FIXTURE_REQUEST -> approve() -> approve()` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "completed", "stub_call_count": 1}` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "completed", "stub_call_count": 1}` | `0` |
-| `boundary_repeated_denial` | `DEFAULT_FIXTURE_REQUEST -> deny() -> deny()` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "denied", "stub_call_count": 0}` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "denied", "stub_call_count": 0}` | `0` |
-| `boundary_conflicting_deny_after_approve` | `DEFAULT_FIXTURE_REQUEST -> approve() -> deny()` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "completed", "decision": "approve", "stub_call_count": 1}` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "completed", "decision": "approve", "stub_call_count": 1}` | `0` |
-| `boundary_conflicting_approve_after_deny` | `DEFAULT_FIXTURE_REQUEST -> deny() -> approve()` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "denied", "decision": "deny", "stub_call_count": 0, "response": null}` | `{"rejected_with": "InvalidConsentTransitionError", "final_state": "denied", "decision": "deny", "stub_call_count": 0, "response": null}` | `0` |
+| `normal_approval` | `DEFAULT_FIXTURE_REQUEST -> approve()` | `{"initial_consent_status": "pending", "initial_request_status": "pending", "consent_status": "approved", "request_status": "completed", "stub_call_count": 1, "response_model": "local-stub-model", "response_stop_reason": "endTurn"}` | `{"initial_consent_status": "pending", "initial_request_status": "pending", "consent_status": "approved", "request_status": "completed", "stub_call_count": 1, "response_model": "local-stub-model", "response_stop_reason": "endTurn"}` | `0` |
+| `normal_denial` | `DEFAULT_FIXTURE_REQUEST -> deny()` | `{"initial_consent_status": "pending", "initial_request_status": "pending", "consent_status": "denied", "request_status": "pending", "stub_call_count": 0, "response": null}` | `{"initial_consent_status": "pending", "initial_request_status": "pending", "consent_status": "denied", "request_status": "pending", "stub_call_count": 0, "response": null}` | `0` |
+| `boundary_repeated_approval` | `DEFAULT_FIXTURE_REQUEST -> approve() -> approve()` | `{"rejected_with": "InvalidConsentTransitionError", "consent_status": "approved", "request_status": "completed", "stub_call_count": 1}` | `{"rejected_with": "InvalidConsentTransitionError", "consent_status": "approved", "request_status": "completed", "stub_call_count": 1}` | `0` |
+| `boundary_repeated_denial` | `DEFAULT_FIXTURE_REQUEST -> deny() -> deny()` | `{"rejected_with": "InvalidConsentTransitionError", "consent_status": "denied", "request_status": "pending", "stub_call_count": 0}` | `{"rejected_with": "InvalidConsentTransitionError", "consent_status": "denied", "request_status": "pending", "stub_call_count": 0}` | `0` |
+| `boundary_conflicting_deny_after_approve` | `DEFAULT_FIXTURE_REQUEST -> approve() -> deny()` | `{"rejected_with": "InvalidConsentTransitionError", "consent_status": "approved", "request_status": "completed", "stub_call_count": 1}` | `{"rejected_with": "InvalidConsentTransitionError", "consent_status": "approved", "request_status": "completed", "stub_call_count": 1}` | `0` |
+| `boundary_conflicting_approve_after_deny` | `DEFAULT_FIXTURE_REQUEST -> deny() -> approve()` | `{"rejected_with": "InvalidConsentTransitionError", "consent_status": "denied", "request_status": "pending", "stub_call_count": 0, "response": null}` | `{"rejected_with": "InvalidConsentTransitionError", "consent_status": "denied", "request_status": "pending", "stub_call_count": 0, "response": null}` | `0` |
 | `deliberate_failure_check` | `approve() once, then deliberately assert stub.call_count == 2` | Nonzero exit (`!= 0`), `AssertionError` with `1 != 2` | Exit `1`, `AssertionError: 1 != 2` | `1` |
 
 ## Deliberate Failure Check Output
@@ -71,16 +71,23 @@ FAILED (failures=1)
 ```json
 {
   "approve_flow": {
-    "initial_state": "pending",
+    "initial_consent_status": "pending",
+    "initial_request_status": "pending",
     "request_id": "req-blog-summary-001",
     "server_name": "blog-server",
     "model_hint": "gpt-5.1",
-    "state": "completed",
-    "decision": "approve",
+    "consent_status": "approved",
+    "request_status": "completed",
     "stub_call_count": 1,
     "history": [
-      "pending",
-      "completed"
+      {
+        "consent_status": "pending",
+        "request_status": "pending"
+      },
+      {
+        "consent_status": "approved",
+        "request_status": "completed"
+      }
     ],
     "response": {
       "role": "assistant",
@@ -91,16 +98,23 @@ FAILED (failures=1)
     "denial_reason": null
   },
   "deny_flow": {
-    "initial_state": "pending",
+    "initial_consent_status": "pending",
+    "initial_request_status": "pending",
     "request_id": "req-blog-summary-001",
     "server_name": "blog-server",
     "model_hint": "gpt-5.1",
-    "state": "denied",
-    "decision": "deny",
+    "consent_status": "denied",
+    "request_status": "pending",
     "stub_call_count": 0,
     "history": [
-      "pending",
-      "denied"
+      {
+        "consent_status": "pending",
+        "request_status": "pending"
+      },
+      {
+        "consent_status": "denied",
+        "request_status": "pending"
+      }
     ],
     "response": null,
     "denial_reason": "User declined sampling request in client prompt."

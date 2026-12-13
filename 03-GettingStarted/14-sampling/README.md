@@ -366,7 +366,7 @@ For a self-contained offline exercise in client-side consent control, see:
 
 ### Lesson Connection and Client Ownership
 
-In MCP sampling, the server sends a `sampling/createMessage` request (with prompt messages and optional `modelPreferences` hints), while the **client** owns user consent, model selection, and LLM execution. The state machine in [example.py](./applied-labs/r49-t001/example.py) models that client boundary: each request starts as `pending`, `approve` is allowed only while `pending` and invokes the local model stub exactly once before marking the request `completed`, `deny` is allowed only while `pending` without invoking the stub, and any repeated or conflicting decision after leaving `pending` is rejected with `InvalidConsentTransitionError` and zero additional stub calls. Even when the server passes `model_hint="gpt-5.1"`, the client-side stub uses its own configured `local-stub-model`, reflecting that server preferences are recommendations rather than commands.
+In MCP sampling, the server sends a `sampling/createMessage` request (with prompt messages and optional `modelPreferences` hints), while the **client** owns user consent, model selection, and LLM execution. The state machine in [example.py](./applied-labs/r49-t001/example.py) keeps consent outcome (`consent_status`: `pending`, `approved`, `denied`) explicitly separate from request execution status (`request_status`: `pending`, `completed`): each request starts with `consent_status="pending"` and `request_status="pending"`, `approve` is allowed only while `consent_status="pending"` and sets `consent_status="approved"`, invokes the local model stub once, and marks `request_status="completed"`, `deny` is allowed only while `consent_status="pending"` and sets `consent_status="denied"` while keeping `request_status="pending"` without invoking the stub, and any repeated or conflicting decision is rejected with `InvalidConsentTransitionError` and zero additional stub calls. Even when the server passes `model_hint="gpt-5.1"`, the client-side stub uses its own configured `local-stub-model`, reflecting that server preferences are recommendations rather than commands.
 
 ### Execution Commands
 
@@ -389,16 +389,23 @@ The default fixture (`DEFAULT_FIXTURE_REQUEST`, `request_id: "req-blog-summary-0
 ```json
 {
   "approve_flow": {
-    "initial_state": "pending",
+    "initial_consent_status": "pending",
+    "initial_request_status": "pending",
     "request_id": "req-blog-summary-001",
     "server_name": "blog-server",
     "model_hint": "gpt-5.1",
-    "state": "completed",
-    "decision": "approve",
+    "consent_status": "approved",
+    "request_status": "completed",
     "stub_call_count": 1,
     "history": [
-      "pending",
-      "completed"
+      {
+        "consent_status": "pending",
+        "request_status": "pending"
+      },
+      {
+        "consent_status": "approved",
+        "request_status": "completed"
+      }
     ],
     "response": {
       "role": "assistant",
@@ -409,16 +416,23 @@ The default fixture (`DEFAULT_FIXTURE_REQUEST`, `request_id: "req-blog-summary-0
     "denial_reason": null
   },
   "deny_flow": {
-    "initial_state": "pending",
+    "initial_consent_status": "pending",
+    "initial_request_status": "pending",
     "request_id": "req-blog-summary-001",
     "server_name": "blog-server",
     "model_hint": "gpt-5.1",
-    "state": "denied",
-    "decision": "deny",
+    "consent_status": "denied",
+    "request_status": "pending",
     "stub_call_count": 0,
     "history": [
-      "pending",
-      "denied"
+      {
+        "consent_status": "pending",
+        "request_status": "pending"
+      },
+      {
+        "consent_status": "denied",
+        "request_status": "pending"
+      }
     ],
     "response": null,
     "denial_reason": "User declined sampling request in client prompt."
