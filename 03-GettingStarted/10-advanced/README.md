@@ -570,6 +570,88 @@ There, now we have a full understanding of listing and calling tools using a low
 
 See the [full example](./code/README.md) here
 
+## Applied Lab: Local JSON Tool Dispatch Fixture (R49-T002)
+
+For a self-contained offline exercise covering allowlisted tool dispatch, strict argument validation, and structured error envelopes, see:
+
+- [Applied Lab Example](./applied-labs/r49-t002/example.py)
+- [Applied Lab Unit Tests](./applied-labs/r49-t002/test_example.py)
+
+### What the Fixture Demonstrates
+
+This fixture distills the low-level tool dispatch flow from `handle_call_tool` into a pure-Python contract:
+
+- **Explicit allowlist:** Only `add` and `multiply` exist in `ALLOWED_TOOLS`; unknown tool names fail with `UNKNOWN_TOOL` and never invoke a fallback handler.
+- **Argument schema & numeric validation:** Requests must provide exact keys `{"a", "b"}` with finite numeric values (`int` or `float`).
+- **Boundary decision:** Booleans (`True`/`False`) are explicitly rejected even though `bool` is a subclass of `int` in Python, strings such as `"2"` are never coerced into numbers, and non-finite floats (`NaN`, `inf`) are rejected; `0`, negative numbers, and finite decimals are accepted.
+- **Consistent JSON envelopes:** Both successes (`ok: true`, `is_error: false`) and failures (`ok: false`, `is_error: true`, `result: null`, `error: {code, message}`) share one JSON-compatible shape.
+- **Simulation boundary:** This is a local in-memory contract simulation, not a full MCP transport implementation—it omits `stdio`/HTTP streams, JSON-RPC initialization, and the `mcp.server.Server` event loop.
+
+### Prerequisites and Execution Commands
+
+- **Prerequisites:** Python `3.8+` (standard library only; no external packages, API keys, downloaded models, or GPU required).
+
+Run the fixture from the repository root:
+
+```bash
+python3 03-GettingStarted/10-advanced/applied-labs/r49-t002/example.py
+```
+
+Run the unit tests from the repository root:
+
+```bash
+python3 -m unittest discover -s 03-GettingStarted/10-advanced/applied-labs/r49-t002 -p "test_*.py"
+```
+
+### Expected Output for Valid Calls and Example Structured Error
+
+Running `example.py` produces deterministic JSON including both valid calls (`add(2, 3)` → `5`, `multiply(2, 3)` → `6`), boundary calls, and structured error cases:
+
+```json
+{
+  "valid_calls": {
+    "add": {
+      "ok": true,
+      "is_error": false,
+      "tool": "add",
+      "arguments": {
+        "a": 2,
+        "b": 3
+      },
+      "result": 5,
+      "error": null
+    },
+    "multiply": {
+      "ok": true,
+      "is_error": false,
+      "tool": "multiply",
+      "arguments": {
+        "a": 2,
+        "b": 3
+      },
+      "result": 6,
+      "error": null
+    }
+  },
+  "error_cases_excerpt": {
+    "string_argument": {
+      "ok": false,
+      "is_error": true,
+      "tool": "add",
+      "arguments": {
+        "a": "2",
+        "b": 3
+      },
+      "result": null,
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Argument 'a' must be a finite int or float, got str."
+      }
+    }
+  }
+}
+```
+
 ## Assignment
 
 Extend the code you've been given with a number of tools, resources and prompt and reflect over how you notice that you only need to add files in tools directory and nowhere else. 
