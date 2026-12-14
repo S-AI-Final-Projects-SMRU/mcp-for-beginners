@@ -848,6 +848,42 @@ After completing this lab, you should have:
 ✅ **Validated Setup**: All components tested and working together  
 ✅ **Troubleshooting Knowledge**: Common issues and solutions  
 
+## Applied Lab: Error Explanation and Recovery Fixture (R49-T008)
+
+For a self-contained offline exercise demonstrating allowlisted tool dispatch, missing-argument error reporting, and independent next-request recovery, see:
+
+- [Applied Lab Example](./applied-labs/r49-t008/example.py)
+- [Applied Lab Unit Tests](./applied-labs/r49-t008/test_example.py)
+
+### Purpose, Supported Tools, and Schema
+
+- **Supported tools:** `add(a, b)` and `multiply(a, b)` (explicit allowlist `ALLOWED_TOOLS`).
+- **Valid argument schema:** A JSON object mapping with exact keys `{"a", "b"}` and finite `int | float` values (booleans, strings, `NaN`, `inf`, missing keys, and extra keys are rejected).
+- **Simulation boundary:** This is a local simulation/contract fixture, not a full MCP server or transport implementation (no Docker, Azure, or PostgreSQL required).
+
+### Prerequisites and Commands
+
+- **Prerequisites:** Python `3.8+` (standard library only).
+
+Run from the repository root:
+
+```bash
+python3 11-MCPServerHandsOnLabs/03-Setup/applied-labs/r49-t008/example.py
+```
+
+```bash
+python3 -m unittest discover -s 11-MCPServerHandsOnLabs/03-Setup/applied-labs/r49-t008 -p "test_*.py"
+```
+
+### Failure-to-Recovery Example
+
+1. **Missing-data input:** `{"tool": "add", "arguments": {"a": 2}}`
+   - **Structured error output:** `{"ok": false, "is_error": true, "tool": "add", "arguments": {"a": 2}, "result": null, "error": {"code": "VALIDATION_ERROR", "message": "Missing required argument(s): b."}}`
+   - **Why it failed:** Required key `b` is missing; the dispatcher never defaults missing values to `0` and executes zero tools.
+2. **Next valid input (recovery):** `{"tool": "add", "arguments": {"a": 2, "b": 3}}`
+   - **Successful output:** `{"ok": true, "is_error": false, "tool": "add", "arguments": {"a": 2, "b": 3}, "result": 5, "error": null}`
+   - **Why it recovers:** Each request is validated independently with no shared mutable state, so the corrected request satisfies the schema and executes `add(2, 3)`.
+
 ## 🚀 What's Next
 
 With your environment ready, continue to **[Lab 04: Database Design and Schema](../04-Database/README.md)** to:
