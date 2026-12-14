@@ -1008,6 +1008,54 @@ After completing this lab, you should have:
 ✅ **Health Monitoring**: Comprehensive health check endpoints  
 ✅ **Testing Strategy**: Local testing and VS Code integration  
 
+## Applied Lab: Callable Dependency Interface with Local Adapter (R49-T005)
+
+For a self-contained offline exercise showing how to isolate external service dependencies behind a callable interface, see:
+
+- [Applied Lab Example](./applied-labs/r49-t005/example.py)
+- [Applied Lab Unit Tests](./applied-labs/r49-t005/test_example.py)
+
+### Callable Dependency Interface and Local Adapter
+
+- **Interface (`OperationDependency`):** A `Protocol` callable `(tool: str, a: Number, b: Number) -> Number` injected into `dispatch_tool_call(..., dependency=...)`.
+- **Deterministic local adapter (`DeterministicLocalAdapter`):** Implements `OperationDependency` in memory, records every validated call in `adapter.calls`, and returns deterministic results (`add(2, 3) -> 5`, `multiply(2, 3) -> 6`).
+- **Validation before invocation:** `dispatch_tool_call` checks the explicit allowlist (`add`, `multiply`) and numeric schema (`{"a", "b"}`, finite `int | float`, rejecting `bool`, `str`, `NaN`, `inf`) **before** calling `dependency`; invalid or unknown-tool requests never invoke `dependency`. Dependency exceptions become `DEPENDENCY_ERROR` envelopes.
+- **Dependency injection example:** Pass any custom callable `(tool, a, b) -> Number` via `dispatch_tool_call(request, dependency=custom_callable)` to substitute another implementation in tests.
+
+### Prerequisites and Commands
+
+- **Prerequisites:** Python `3.8+` (standard library only; no PostgreSQL, Azure, API keys, or GPU required).
+
+Run the fixture from the repository root:
+
+```bash
+python3 11-MCPServerHandsOnLabs/05-MCP-Server/applied-labs/r49-t005/example.py
+```
+
+Run the unit tests from the repository root:
+
+```bash
+python3 -m unittest discover -s 11-MCPServerHandsOnLabs/05-MCP-Server/applied-labs/r49-t005 -p "test_*.py"
+```
+
+### Input Examples, Expected Outputs, and Structured Errors
+
+- `{"tool": "add", "arguments": {"a": 2, "b": 3}}` → `{"ok": true, "is_error": false, "tool": "add", "arguments": {"a": 2, "b": 3}, "result": 5, "error": null}`
+- `{"tool": "multiply", "arguments": {"a": 2, "b": 3}}` → `{"ok": true, "is_error": false, "tool": "multiply", "arguments": {"a": 2, "b": 3}, "result": 6, "error": null}`
+- `{"tool": "subtract", "arguments": {"a": 2, "b": 3}}` → `{"ok": false, "is_error": true, "result": null, "error": {"code": "UNKNOWN_TOOL", ...}}`
+- `{"tool": "add", "arguments": {"a": "2", "b": 3}}` → `{"ok": false, "is_error": true, "result": null, "error": {"code": "VALIDATION_ERROR", ...}}`
+
+### Mock Limitations
+
+This is a **local simulation/mock**, not a full MCP transport implementation or real external-service integration. Passing tests with `DeterministicLocalAdapter` do **not** establish:
+
+- Real network connectivity
+- External API authentication
+- Remote service availability
+- Real service response formats
+- Network timeout and retry behavior
+- Production service reliability
+
 ## 🚀 What's Next
 
 Continue with **[Lab 06: Tool Development](../06-Tools/README.md)** to:

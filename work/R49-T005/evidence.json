@@ -1,0 +1,240 @@
+{
+  "task_id": "R49-T005",
+  "environment": {
+    "python_version": "Python 3.14.7",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "test_tool": "Python stdlib unittest (Python 3.14.7)"
+  },
+  "unittest_discovery": {
+    "command": "python3 -m unittest discover -s 11-MCPServerHandsOnLabs/05-MCP-Server/applied-labs/r49-t005 -p \"test_*.py\"",
+    "exit_code": 0,
+    "test_count": 6,
+    "output": "test_boundary_zero_negative_decimal_and_large_numbers (test_example.CallableDependencyTests.test_boundary_zero_negative_decimal_and_large_numbers) ... ok\ntest_dependency_exception_becomes_structured_error (test_example.CallableDependencyTests.test_dependency_exception_becomes_structured_error) ... ok\ntest_independent_expected_result_table (test_example.CallableDependencyTests.test_independent_expected_result_table) ... ok\ntest_invalid_calls_never_invoke_dependency (test_example.CallableDependencyTests.test_invalid_calls_never_invoke_dependency) ... ok\ntest_normal_add_and_multiply_with_local_adapter (test_example.CallableDependencyTests.test_normal_add_and_multiply_with_local_adapter) ... ok\ntest_substitute_callable_can_be_injected_and_receives_validated_inputs (test_example.CallableDependencyTests.test_substitute_callable_can_be_injected_and_receives_validated_inputs) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK"
+  },
+  "example_cli": {
+    "command": "python3 11-MCPServerHandsOnLabs/05-MCP-Server/applied-labs/r49-t005/example.py",
+    "exit_code": 0,
+    "actual_output": {
+      "valid_calls": {
+        "add": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 5,
+          "error": null
+        },
+        "multiply": {
+          "ok": true,
+          "is_error": false,
+          "tool": "multiply",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 6,
+          "error": null
+        }
+      },
+      "error_cases": {
+        "unknown_tool": {
+          "ok": false,
+          "is_error": true,
+          "tool": "subtract",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "UNKNOWN_TOOL",
+            "message": "Unknown tool 'subtract'. Allowed tools: add, multiply."
+          }
+        },
+        "string_argument": {
+          "ok": false,
+          "is_error": true,
+          "tool": "add",
+          "arguments": {
+            "a": "2",
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Argument 'a' must be a finite int or float, got str."
+          }
+        }
+      },
+      "adapter_calls": [
+        [
+          "add",
+          2,
+          3
+        ],
+        [
+          "multiply",
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  "independent_comparison": [
+    {
+      "tool": "add",
+      "a": 2,
+      "b": 3,
+      "expected": 5,
+      "actual": 5,
+      "matched": true
+    },
+    {
+      "tool": "multiply",
+      "a": 2,
+      "b": 3,
+      "expected": 6,
+      "actual": 6,
+      "matched": true
+    },
+    {
+      "tool": "add",
+      "a": 0,
+      "b": 0,
+      "expected": 0,
+      "actual": 0,
+      "matched": true
+    },
+    {
+      "tool": "add",
+      "a": -2,
+      "b": 5,
+      "expected": 3,
+      "actual": 3,
+      "matched": true
+    },
+    {
+      "tool": "multiply",
+      "a": -3,
+      "b": -4,
+      "expected": 12,
+      "actual": 12,
+      "matched": true
+    }
+  ],
+  "scenario_probes": [
+    {
+      "scenario": "normal_local_adapter",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "add(2, 3) and multiply(2, 3) via DeterministicLocalAdapter",
+      "expected_output": {
+        "add": 5,
+        "multiply": 6,
+        "calls": [
+          [
+            "add",
+            2,
+            3
+          ],
+          [
+            "multiply",
+            2,
+            3
+          ]
+        ]
+      },
+      "actual_output": {
+        "add": 5,
+        "multiply": 6,
+        "calls": [
+          [
+            "add",
+            2,
+            3
+          ],
+          [
+            "multiply",
+            2,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "scenario": "substitute_callable_injection",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "Inject custom callable into dispatch_tool_call",
+      "expected_output": {
+        "ok": true,
+        "result": 100,
+        "received": [
+          [
+            "add",
+            2,
+            3
+          ]
+        ]
+      },
+      "actual_output": {
+        "ok": true,
+        "result": 100,
+        "received": [
+          [
+            "add",
+            2,
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "scenario": "dependency_exception_handled",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "Inject failing dependency raising TimeoutError",
+      "expected_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "DEPENDENCY_ERROR"
+      },
+      "actual_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "DEPENDENCY_ERROR"
+      }
+    },
+    {
+      "scenario": "invalid_calls_never_invoke_dependency",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "Unknown tool and string argument with DeterministicLocalAdapter",
+      "expected_output": {
+        "unknown_code": "UNKNOWN_TOOL",
+        "string_code": "VALIDATION_ERROR",
+        "adapter_calls": []
+      },
+      "actual_output": {
+        "unknown_code": "UNKNOWN_TOOL",
+        "string_code": "VALIDATION_ERROR",
+        "adapter_calls": []
+      }
+    }
+  ],
+  "deliberate_failure_check": {
+    "command": "python3 work/R49-T005/deliberate_failure_check.py -v",
+    "actual_exit_code": 1,
+    "expected_vs_actual": "AssertionError: 5 != 999",
+    "output": "test_deliberate_wrong_expected_add_result (__main__.DeliberateWrongResultTest.test_deliberate_wrong_expected_add_result) ... FAIL\n\n======================================================================\nFAIL: test_deliberate_wrong_expected_add_result (__main__.DeliberateWrongResultTest.test_deliberate_wrong_expected_add_result)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/strt56/Desktop/new/mcp-for-beginners/work/R49-T005/deliberate_failure_check.py\", line 29, in test_deliberate_wrong_expected_add_result\n    self.assertEqual(response[\"result\"], 999)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5 != 999\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)"
+  }
+}
