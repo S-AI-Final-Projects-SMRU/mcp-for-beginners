@@ -140,6 +140,42 @@ Each lab includes:
 - **Progressive complexity** - Building from simple to advanced
 - **Validation steps** - Verify your implementation works
 
+## Applied Lab: Local JSON Tool Dispatch Fixture (R49-T004)
+
+For a self-contained offline exercise modeling allowlisted tool dispatch, intermediate-state recording, and invariant verification, see:
+
+- [Applied Lab Example](./applied-labs/r49-t004/example.py)
+- [Applied Lab Unit Tests](./applied-labs/r49-t004/test_example.py)
+
+### Purpose and Concepts
+
+- **Explicit allowlist:** Only `add` and `multiply` exist in `ALLOWED_TOOLS`; unknown tools return `UNKNOWN_TOOL` and never invoke a fallback handler.
+- **Intermediate state recording:** `dispatch_with_trace` records each stage (`request_received`, `tool_allowlist_checked`, `arguments_validated`, `calculation_performed`, `result_produced`) in `intermediate_states`.
+- **Invariant verification:** `verify_trace_invariant` enforces that a successful `result` matches `calculation_performed.computed_result` and the operation applied to `arguments_validated.validated_arguments`, and that failed calls never record `calculation_performed`.
+- **Simulation boundary:** This is a local in-memory simulation/mock—not a full MCP transport implementation and not an actual PostgreSQL integration.
+
+### Prerequisites and Commands
+
+- **Prerequisites:** Python `3.8+` (standard library only; no PostgreSQL, Docker, Azure, API keys, or GPU required).
+
+Run the fixture from the repository root:
+
+```bash
+python3 11-MCPServerHandsOnLabs/applied-labs/r49-t004/example.py
+```
+
+Run the unit tests from the repository root:
+
+```bash
+python3 -m unittest discover -s 11-MCPServerHandsOnLabs/applied-labs/r49-t004 -p "test_*.py"
+```
+
+### Input Examples, Expected Outputs, and Structured Error
+
+- `{"tool": "add", "arguments": {"a": 2, "b": 3}}` → `ok: true`, `result: 5`, 5 recorded `intermediate_states` stages.
+- `{"tool": "multiply", "arguments": {"a": 2, "b": 3}}` → `ok: true`, `result: 6`, 5 recorded `intermediate_states` stages.
+- `{"tool": "add", "arguments": {"a": "2", "b": 3}}` → `ok: false`, `is_error: true`, `result: null`, `error: {"code": "VALIDATION_ERROR", "message": "Argument 'a' must be a finite int or float, got str."}` (no `calculation_performed` stage).
+
 ## 🌟 Community and Support
 
 ### Get Help

@@ -1,0 +1,476 @@
+{
+  "task_id": "R49-T002",
+  "environment": {
+    "python_version": "Python 3.14.7",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "test_tool": "Python stdlib unittest (Python 3.14.7)"
+  },
+  "commands": [
+    "python3 -m unittest discover -s 03-GettingStarted/10-advanced/applied-labs/r49-t002 -p \"test_*.py\"",
+    "python3 03-GettingStarted/10-advanced/applied-labs/r49-t002/example.py",
+    "python3 work/R49-T002/run_checks.py",
+    "python3 work/R49-T002/deliberate_failure_check.py -v"
+  ],
+  "unittest_discovery": {
+    "command": "python3 -m unittest discover -s 03-GettingStarted/10-advanced/applied-labs/r49-t002 -p \"test_*.py\"",
+    "exit_code": 0,
+    "test_count": 11,
+    "output": "test_boolean_argument_is_rejected_explicitly (test_example.ToolDispatchTests.test_boolean_argument_is_rejected_explicitly) ... ok\ntest_failed_calls_never_execute_any_tool_or_fallback (test_example.ToolDispatchTests.test_failed_calls_never_execute_any_tool_or_fallback) ... ok\ntest_fixture_runner_is_deterministic (test_example.ToolDispatchTests.test_fixture_runner_is_deterministic) ... ok\ntest_missing_argument_is_rejected (test_example.ToolDispatchTests.test_missing_argument_is_rejected) ... ok\ntest_negative_and_decimal_boundary_inputs (test_example.ToolDispatchTests.test_negative_and_decimal_boundary_inputs) ... ok\ntest_non_finite_float_is_rejected (test_example.ToolDispatchTests.test_non_finite_float_is_rejected) ... ok\ntest_smallest_valid_integer_boundary (test_example.ToolDispatchTests.test_smallest_valid_integer_boundary) ... ok\ntest_string_argument_is_rejected_without_coercion (test_example.ToolDispatchTests.test_string_argument_is_rejected_without_coercion) ... ok\ntest_unexpected_extra_argument_is_rejected (test_example.ToolDispatchTests.test_unexpected_extra_argument_is_rejected) ... ok\ntest_unknown_tool_returns_structured_error (test_example.ToolDispatchTests.test_unknown_tool_returns_structured_error) ... ok\ntest_valid_add_and_multiply (test_example.ToolDispatchTests.test_valid_add_and_multiply) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.000s\n\nOK"
+  },
+  "example_cli": {
+    "command": "python3 03-GettingStarted/10-advanced/applied-labs/r49-t002/example.py",
+    "exit_code": 0,
+    "passed": true,
+    "expected_output": {
+      "valid_calls": {
+        "add": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 5,
+          "error": null
+        },
+        "multiply": {
+          "ok": true,
+          "is_error": false,
+          "tool": "multiply",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 6,
+          "error": null
+        }
+      },
+      "boundary_calls": {
+        "smallest_int": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": 0,
+            "b": 0
+          },
+          "result": 0,
+          "error": null
+        },
+        "negative_and_decimal": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": -2.5,
+            "b": 4.0
+          },
+          "result": 1.5,
+          "error": null
+        }
+      },
+      "error_cases": {
+        "unknown_tool": {
+          "ok": false,
+          "is_error": true,
+          "tool": "subtract",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "UNKNOWN_TOOL",
+            "message": "Unknown tool 'subtract'. Allowed tools: add, multiply."
+          }
+        },
+        "string_argument": {
+          "ok": false,
+          "is_error": true,
+          "tool": "add",
+          "arguments": {
+            "a": "2",
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Argument 'a' must be a finite int or float, got str."
+          }
+        },
+        "boolean_argument": {
+          "ok": false,
+          "is_error": true,
+          "tool": "add",
+          "arguments": {
+            "a": true,
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Argument 'a' must be a finite int or float, got bool (True)."
+          }
+        },
+        "missing_argument": {
+          "ok": false,
+          "is_error": true,
+          "tool": "add",
+          "arguments": {
+            "a": 2
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Missing required argument(s): b."
+          }
+        },
+        "extra_argument": {
+          "ok": false,
+          "is_error": true,
+          "tool": "multiply",
+          "arguments": {
+            "a": 2,
+            "b": 3,
+            "c": 4
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Unexpected extra argument(s): c."
+          }
+        }
+      }
+    },
+    "actual_output": {
+      "valid_calls": {
+        "add": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 5,
+          "error": null
+        },
+        "multiply": {
+          "ok": true,
+          "is_error": false,
+          "tool": "multiply",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 6,
+          "error": null
+        }
+      },
+      "boundary_calls": {
+        "smallest_int": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": 0,
+            "b": 0
+          },
+          "result": 0,
+          "error": null
+        },
+        "negative_and_decimal": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": -2.5,
+            "b": 4.0
+          },
+          "result": 1.5,
+          "error": null
+        }
+      },
+      "error_cases": {
+        "unknown_tool": {
+          "ok": false,
+          "is_error": true,
+          "tool": "subtract",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "UNKNOWN_TOOL",
+            "message": "Unknown tool 'subtract'. Allowed tools: add, multiply."
+          }
+        },
+        "string_argument": {
+          "ok": false,
+          "is_error": true,
+          "tool": "add",
+          "arguments": {
+            "a": "2",
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Argument 'a' must be a finite int or float, got str."
+          }
+        },
+        "boolean_argument": {
+          "ok": false,
+          "is_error": true,
+          "tool": "add",
+          "arguments": {
+            "a": true,
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Argument 'a' must be a finite int or float, got bool (True)."
+          }
+        },
+        "missing_argument": {
+          "ok": false,
+          "is_error": true,
+          "tool": "add",
+          "arguments": {
+            "a": 2
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Missing required argument(s): b."
+          }
+        },
+        "extra_argument": {
+          "ok": false,
+          "is_error": true,
+          "tool": "multiply",
+          "arguments": {
+            "a": 2,
+            "b": 3,
+            "c": 4
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Unexpected extra argument(s): c."
+          }
+        }
+      }
+    }
+  },
+  "scenario_probes": [
+    {
+      "scenario": "normal_add",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"add\", \"arguments\": {\"a\": 2, \"b\": 3}}",
+      "expected_output": {
+        "ok": true,
+        "is_error": false,
+        "result": 5,
+        "error": null
+      },
+      "actual_output": {
+        "ok": true,
+        "is_error": false,
+        "result": 5,
+        "error": null
+      }
+    },
+    {
+      "scenario": "normal_multiply",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"multiply\", \"arguments\": {\"a\": 2, \"b\": 3}}",
+      "expected_output": {
+        "ok": true,
+        "is_error": false,
+        "result": 6,
+        "error": null
+      },
+      "actual_output": {
+        "ok": true,
+        "is_error": false,
+        "result": 6,
+        "error": null
+      }
+    },
+    {
+      "scenario": "boundary_smallest_int",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"add\", \"arguments\": {\"a\": 0, \"b\": 0}}",
+      "expected_output": {
+        "ok": true,
+        "result": 0,
+        "result_type": "int"
+      },
+      "actual_output": {
+        "ok": true,
+        "result": 0,
+        "result_type": "int"
+      }
+    },
+    {
+      "scenario": "boundary_negative_and_decimal",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "add(-2.5, 4.0) and multiply(-3, -4)",
+      "expected_output": {
+        "add_result": 1.5,
+        "multiply_result": 12
+      },
+      "actual_output": {
+        "add_result": 1.5,
+        "multiply_result": 12
+      }
+    },
+    {
+      "scenario": "invalid_unknown_tool",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"subtract\", \"arguments\": {\"a\": 2, \"b\": 3}}",
+      "expected_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "UNKNOWN_TOOL",
+        "executed_tools": []
+      },
+      "actual_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "UNKNOWN_TOOL",
+        "executed_tools": []
+      }
+    },
+    {
+      "scenario": "invalid_string_argument",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"add\", \"arguments\": {\"a\": \"2\", \"b\": 3}}",
+      "expected_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": []
+      },
+      "actual_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": []
+      }
+    },
+    {
+      "scenario": "invalid_boolean_argument",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"add\", \"arguments\": {\"a\": True, \"b\": 3}}",
+      "expected_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": []
+      },
+      "actual_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": []
+      }
+    },
+    {
+      "scenario": "invalid_missing_argument",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"add\", \"arguments\": {\"a\": 2}}",
+      "expected_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": []
+      },
+      "actual_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": []
+      }
+    },
+    {
+      "scenario": "invalid_extra_argument",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"multiply\", \"arguments\": {\"a\": 2, \"b\": 3, \"c\": 4}}",
+      "expected_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": []
+      },
+      "actual_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": []
+      }
+    },
+    {
+      "scenario": "invalid_nan_argument",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"add\", \"arguments\": {\"a\": float(\"nan\"), \"b\": 1}}",
+      "expected_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": []
+      },
+      "actual_output": {
+        "ok": false,
+        "is_error": true,
+        "result": null,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": []
+      }
+    }
+  ],
+  "deliberate_failure_check": {
+    "command": "python3 work/R49-T002/deliberate_failure_check.py -v",
+    "expected_exit_code": "nonzero (!= 0)",
+    "actual_exit_code": 1,
+    "input": "dispatch add(2, 3) and deliberately assert result == 999",
+    "expected_vs_actual": "AssertionError: 5 != 999",
+    "passed_expectation_of_failure": true,
+    "output": "test_deliberate_wrong_expected_add_result (__main__.DeliberateWrongResultTest.test_deliberate_wrong_expected_add_result) ... FAIL\n\n======================================================================\nFAIL: test_deliberate_wrong_expected_add_result (__main__.DeliberateWrongResultTest.test_deliberate_wrong_expected_add_result)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/strt56/Desktop/new/mcp-for-beginners/work/R49-T002/deliberate_failure_check.py\", line 27, in test_deliberate_wrong_expected_add_result\n    self.assertEqual(response[\"result\"], 999)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5 != 999\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nFAILED (failures=1)"
+  }
+}

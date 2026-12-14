@@ -1,0 +1,474 @@
+{
+  "task_id": "R49-T004",
+  "environment": {
+    "python_version": "Python 3.14.7",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "test_tool": "Python stdlib unittest (Python 3.14.7)"
+  },
+  "unittest_discovery": {
+    "command": "python3 -m unittest discover -s 11-MCPServerHandsOnLabs/applied-labs/r49-t004 -p \"test_*.py\"",
+    "exit_code": 0,
+    "test_count": 6,
+    "output": "test_boundary_zero_negative_decimal_and_large_numbers (test_example.TracedToolDispatchTests.test_boundary_zero_negative_decimal_and_large_numbers) ... ok\ntest_failed_calls_never_execute_any_tool (test_example.TracedToolDispatchTests.test_failed_calls_never_execute_any_tool) ... ok\ntest_failure_cases_and_invalid_structures (test_example.TracedToolDispatchTests.test_failure_cases_and_invalid_structures) ... ok\ntest_independent_expected_result_table (test_example.TracedToolDispatchTests.test_independent_expected_result_table) ... ok\ntest_invariant_fails_if_final_result_is_tampered_without_updating_state (test_example.TracedToolDispatchTests.test_invariant_fails_if_final_result_is_tampered_without_updating_state) ... ok\ntest_normal_add_and_multiply_with_trace_and_invariant (test_example.TracedToolDispatchTests.test_normal_add_and_multiply_with_trace_and_invariant) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK"
+  },
+  "example_cli": {
+    "command": "python3 11-MCPServerHandsOnLabs/applied-labs/r49-t004/example.py",
+    "exit_code": 0,
+    "actual_output": {
+      "valid_calls": {
+        "add": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 5,
+          "error": null,
+          "intermediate_states": [
+            {
+              "stage": "request_received",
+              "status": "ok",
+              "tool": "add",
+              "raw_arguments": {
+                "a": 2,
+                "b": 3
+              }
+            },
+            {
+              "stage": "tool_allowlist_checked",
+              "status": "ok",
+              "validated_tool": "add",
+              "allowed": true
+            },
+            {
+              "stage": "arguments_validated",
+              "status": "ok",
+              "validated_arguments": {
+                "a": 2,
+                "b": 3
+              }
+            },
+            {
+              "stage": "calculation_performed",
+              "status": "ok",
+              "tool": "add",
+              "validated_arguments": {
+                "a": 2,
+                "b": 3
+              },
+              "computed_result": 5
+            },
+            {
+              "stage": "result_produced",
+              "status": "ok",
+              "final_result": 5
+            }
+          ]
+        },
+        "multiply": {
+          "ok": true,
+          "is_error": false,
+          "tool": "multiply",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": 6,
+          "error": null,
+          "intermediate_states": [
+            {
+              "stage": "request_received",
+              "status": "ok",
+              "tool": "multiply",
+              "raw_arguments": {
+                "a": 2,
+                "b": 3
+              }
+            },
+            {
+              "stage": "tool_allowlist_checked",
+              "status": "ok",
+              "validated_tool": "multiply",
+              "allowed": true
+            },
+            {
+              "stage": "arguments_validated",
+              "status": "ok",
+              "validated_arguments": {
+                "a": 2,
+                "b": 3
+              }
+            },
+            {
+              "stage": "calculation_performed",
+              "status": "ok",
+              "tool": "multiply",
+              "validated_arguments": {
+                "a": 2,
+                "b": 3
+              },
+              "computed_result": 6
+            },
+            {
+              "stage": "result_produced",
+              "status": "ok",
+              "final_result": 6
+            }
+          ]
+        }
+      },
+      "boundary_calls": {
+        "zero": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": 0,
+            "b": 0
+          },
+          "result": 0,
+          "error": null,
+          "intermediate_states": [
+            {
+              "stage": "request_received",
+              "status": "ok",
+              "tool": "add",
+              "raw_arguments": {
+                "a": 0,
+                "b": 0
+              }
+            },
+            {
+              "stage": "tool_allowlist_checked",
+              "status": "ok",
+              "validated_tool": "add",
+              "allowed": true
+            },
+            {
+              "stage": "arguments_validated",
+              "status": "ok",
+              "validated_arguments": {
+                "a": 0,
+                "b": 0
+              }
+            },
+            {
+              "stage": "calculation_performed",
+              "status": "ok",
+              "tool": "add",
+              "validated_arguments": {
+                "a": 0,
+                "b": 0
+              },
+              "computed_result": 0
+            },
+            {
+              "stage": "result_produced",
+              "status": "ok",
+              "final_result": 0
+            }
+          ]
+        },
+        "negative_and_decimal": {
+          "ok": true,
+          "is_error": false,
+          "tool": "add",
+          "arguments": {
+            "a": -2.5,
+            "b": 4.0
+          },
+          "result": 1.5,
+          "error": null,
+          "intermediate_states": [
+            {
+              "stage": "request_received",
+              "status": "ok",
+              "tool": "add",
+              "raw_arguments": {
+                "a": -2.5,
+                "b": 4.0
+              }
+            },
+            {
+              "stage": "tool_allowlist_checked",
+              "status": "ok",
+              "validated_tool": "add",
+              "allowed": true
+            },
+            {
+              "stage": "arguments_validated",
+              "status": "ok",
+              "validated_arguments": {
+                "a": -2.5,
+                "b": 4.0
+              }
+            },
+            {
+              "stage": "calculation_performed",
+              "status": "ok",
+              "tool": "add",
+              "validated_arguments": {
+                "a": -2.5,
+                "b": 4.0
+              },
+              "computed_result": 1.5
+            },
+            {
+              "stage": "result_produced",
+              "status": "ok",
+              "final_result": 1.5
+            }
+          ]
+        }
+      },
+      "error_cases": {
+        "unknown_tool": {
+          "ok": false,
+          "is_error": true,
+          "tool": "subtract",
+          "arguments": {
+            "a": 2,
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "UNKNOWN_TOOL",
+            "message": "Unknown tool 'subtract'. Allowed tools: add, multiply."
+          },
+          "intermediate_states": [
+            {
+              "stage": "request_received",
+              "status": "ok",
+              "tool": "subtract",
+              "raw_arguments": {
+                "a": 2,
+                "b": 3
+              }
+            },
+            {
+              "stage": "tool_allowlist_checked",
+              "status": "failed",
+              "validated_tool": "subtract",
+              "allowed": false
+            },
+            {
+              "stage": "result_produced",
+              "status": "failed",
+              "error_code": "UNKNOWN_TOOL",
+              "final_result": null
+            }
+          ]
+        },
+        "string_argument": {
+          "ok": false,
+          "is_error": true,
+          "tool": "add",
+          "arguments": {
+            "a": "2",
+            "b": 3
+          },
+          "result": null,
+          "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Argument 'a' must be a finite int or float, got str."
+          },
+          "intermediate_states": [
+            {
+              "stage": "request_received",
+              "status": "ok",
+              "tool": "add",
+              "raw_arguments": {
+                "a": "2",
+                "b": 3
+              }
+            },
+            {
+              "stage": "tool_allowlist_checked",
+              "status": "ok",
+              "validated_tool": "add",
+              "allowed": true
+            },
+            {
+              "stage": "arguments_validated",
+              "status": "failed",
+              "error": "Argument 'a' must be a finite int or float, got str."
+            },
+            {
+              "stage": "result_produced",
+              "status": "failed",
+              "error_code": "VALIDATION_ERROR",
+              "final_result": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  "independent_comparison": [
+    {
+      "tool": "add",
+      "a": 2,
+      "b": 3,
+      "expected": 5,
+      "actual": 5,
+      "stages": [
+        "request_received",
+        "tool_allowlist_checked",
+        "arguments_validated",
+        "calculation_performed",
+        "result_produced"
+      ],
+      "matched": true
+    },
+    {
+      "tool": "multiply",
+      "a": 2,
+      "b": 3,
+      "expected": 6,
+      "actual": 6,
+      "stages": [
+        "request_received",
+        "tool_allowlist_checked",
+        "arguments_validated",
+        "calculation_performed",
+        "result_produced"
+      ],
+      "matched": true
+    },
+    {
+      "tool": "add",
+      "a": 0,
+      "b": 0,
+      "expected": 0,
+      "actual": 0,
+      "stages": [
+        "request_received",
+        "tool_allowlist_checked",
+        "arguments_validated",
+        "calculation_performed",
+        "result_produced"
+      ],
+      "matched": true
+    },
+    {
+      "tool": "add",
+      "a": -2,
+      "b": 5,
+      "expected": 3,
+      "actual": 3,
+      "stages": [
+        "request_received",
+        "tool_allowlist_checked",
+        "arguments_validated",
+        "calculation_performed",
+        "result_produced"
+      ],
+      "matched": true
+    },
+    {
+      "tool": "multiply",
+      "a": -3,
+      "b": -4,
+      "expected": 12,
+      "actual": 12,
+      "stages": [
+        "request_received",
+        "tool_allowlist_checked",
+        "arguments_validated",
+        "calculation_performed",
+        "result_produced"
+      ],
+      "matched": true
+    }
+  ],
+  "scenario_probes": [
+    {
+      "scenario": "normal_add_with_trace",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"add\", \"arguments\": {\"a\": 2, \"b\": 3}}",
+      "expected_output": {
+        "ok": true,
+        "result": 5,
+        "stages": [
+          "request_received",
+          "tool_allowlist_checked",
+          "arguments_validated",
+          "calculation_performed",
+          "result_produced"
+        ],
+        "invariant_ok": true
+      },
+      "actual_output": {
+        "ok": true,
+        "result": 5,
+        "stages": [
+          "request_received",
+          "tool_allowlist_checked",
+          "arguments_validated",
+          "calculation_performed",
+          "result_produced"
+        ],
+        "invariant_ok": true
+      }
+    },
+    {
+      "scenario": "boundary_large_and_zero",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "add(0, 0) and multiply(10**12, 3)",
+      "expected_output": {
+        "zero": 0,
+        "large": 3000000000000,
+        "invariant_ok": true
+      },
+      "actual_output": {
+        "zero": 0,
+        "large": 3000000000000,
+        "invariant_ok": true
+      }
+    },
+    {
+      "scenario": "invariant_tampering_detected",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "Tamper result=999 while calculation_performed.computed_result=5",
+      "expected_output": {
+        "raised": "InvariantViolationError"
+      },
+      "actual_output": {
+        "raised": "InvariantViolationError"
+      }
+    },
+    {
+      "scenario": "invalid_string_no_execution",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{\"tool\": \"add\", \"arguments\": {\"a\": \"2\", \"b\": 3}}",
+      "expected_output": {
+        "ok": false,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": [],
+        "has_calculation_stage": false
+      },
+      "actual_output": {
+        "ok": false,
+        "error_code": "VALIDATION_ERROR",
+        "executed_tools": [],
+        "has_calculation_stage": false
+      }
+    }
+  ],
+  "deliberate_failure_check": {
+    "command": "python3 work/R49-T004/deliberate_failure_check.py -v",
+    "actual_exit_code": 1,
+    "expected_vs_actual": "AssertionError: 5 != 999",
+    "output": "test_deliberate_wrong_expected_add_result (__main__.DeliberateWrongResultTest.test_deliberate_wrong_expected_add_result) ... FAIL\n\n======================================================================\nFAIL: test_deliberate_wrong_expected_add_result (__main__.DeliberateWrongResultTest.test_deliberate_wrong_expected_add_result)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/strt56/Desktop/new/mcp-for-beginners/work/R49-T004/deliberate_failure_check.py\", line 23, in test_deliberate_wrong_expected_add_result\n    self.assertEqual(response[\"result\"], 999)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5 != 999\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)"
+  }
+}

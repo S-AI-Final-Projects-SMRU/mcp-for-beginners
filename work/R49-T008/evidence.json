@@ -1,0 +1,136 @@
+{
+  "task_id": "R49-T008",
+  "environment": {
+    "python_version": "Python 3.14.7",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "test_tool": "Python stdlib unittest (Python 3.14.7)"
+  },
+  "unittest_discovery": {
+    "command": "python3 -m unittest discover -s 11-MCPServerHandsOnLabs/03-Setup/applied-labs/r49-t008 -p \"test_*.py\"",
+    "exit_code": 0,
+    "test_count": 5,
+    "output": "test_failure_isolation_and_recovery_sequence_with_spy_registry (test_example.FailureIsolationAndRecoveryTests.test_failure_isolation_and_recovery_sequence_with_spy_registry) ... ok\ntest_independent_expected_result_table (test_example.FailureIsolationAndRecoveryTests.test_independent_expected_result_table) ... ok\ntest_missing_a_and_missing_b_are_rejected_without_defaulting (test_example.FailureIsolationAndRecoveryTests.test_missing_a_and_missing_b_are_rejected_without_defaulting) ... ok\ntest_normal_add_and_multiply (test_example.FailureIsolationAndRecoveryTests.test_normal_add_and_multiply) ... ok\ntest_unknown_tool_string_bool_and_extra_args_rejected (test_example.FailureIsolationAndRecoveryTests.test_unknown_tool_string_bool_and_extra_args_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK"
+  },
+  "example_cli": {
+    "command": "python3 11-MCPServerHandsOnLabs/03-Setup/applied-labs/r49-t008/example.py",
+    "exit_code": 0,
+    "actual_output": {
+      "failed_request": {
+        "ok": false,
+        "is_error": true,
+        "tool": "add",
+        "arguments": {
+          "a": 2
+        },
+        "result": null,
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Missing required argument(s): b."
+        }
+      },
+      "recovered_request": {
+        "ok": true,
+        "is_error": false,
+        "tool": "add",
+        "arguments": {
+          "a": 2,
+          "b": 3
+        },
+        "result": 5,
+        "error": null
+      }
+    }
+  },
+  "independent_comparison": [
+    {
+      "tool": "add",
+      "a": 2,
+      "b": 3,
+      "expected": 5,
+      "actual": 5,
+      "matched": true
+    },
+    {
+      "tool": "multiply",
+      "a": 2,
+      "b": 3,
+      "expected": 6,
+      "actual": 6,
+      "matched": true
+    },
+    {
+      "tool": "add",
+      "a": 0,
+      "b": 0,
+      "expected": 0,
+      "actual": 0,
+      "matched": true
+    },
+    {
+      "tool": "add",
+      "a": -2,
+      "b": 5,
+      "expected": 3,
+      "actual": 3,
+      "matched": true
+    },
+    {
+      "tool": "multiply",
+      "a": -3,
+      "b": -4,
+      "expected": 12,
+      "actual": 12,
+      "matched": true
+    }
+  ],
+  "scenario_probes": [
+    {
+      "scenario": "failure_isolation_and_recovery",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "INVALID_MISSING_B_REQUEST then RECOVERY_VALID_REQUEST with spy registry",
+      "expected_output": {
+        "failed_ok": false,
+        "failed_code": "VALIDATION_ERROR",
+        "executed_after_failure": [],
+        "recovered_ok": true,
+        "recovered_result": 5,
+        "executed_after_recovery": [
+          "add"
+        ]
+      },
+      "actual_output": {
+        "failed_ok": false,
+        "failed_code": "VALIDATION_ERROR",
+        "executed_after_failure": [],
+        "recovered_ok": true,
+        "recovered_result": 5,
+        "executed_after_recovery": [
+          "add"
+        ]
+      }
+    },
+    {
+      "scenario": "missing_a_and_unknown_tool",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "add(b=3) and subtract(2, 3)",
+      "expected_output": {
+        "missing_a_code": "VALIDATION_ERROR",
+        "unknown_code": "UNKNOWN_TOOL"
+      },
+      "actual_output": {
+        "missing_a_code": "VALIDATION_ERROR",
+        "unknown_code": "UNKNOWN_TOOL"
+      }
+    }
+  ],
+  "deliberate_failure_check": {
+    "command": "python3 work/R49-T008/deliberate_failure_check.py -v",
+    "actual_exit_code": 1,
+    "expected_vs_actual": "AssertionError: 5 != 999",
+    "output": "test_deliberate_wrong_expected_add_result (__main__.DeliberateWrongResultTest.test_deliberate_wrong_expected_add_result) ... FAIL\n\n======================================================================\nFAIL: test_deliberate_wrong_expected_add_result (__main__.DeliberateWrongResultTest.test_deliberate_wrong_expected_add_result)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/strt56/Desktop/new/mcp-for-beginners/work/R49-T008/deliberate_failure_check.py\", line 21, in test_deliberate_wrong_expected_add_result\n    self.assertEqual(response[\"result\"], 999)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5 != 999\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)"
+  }
+}
