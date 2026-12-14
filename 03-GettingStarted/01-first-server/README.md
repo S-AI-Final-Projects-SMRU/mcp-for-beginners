@@ -1329,6 +1329,85 @@ MCP provides official SDKs for multiple languages:
 - [Swift SDK](https://github.com/modelcontextprotocol/swift-sdk) - Maintained in collaboration with Loopwork AI
 - [Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) - The official Rust implementation
 
+## Applied Lab: Local JSON Tool Dispatch Fixture (R49-T003)
+
+For a self-contained offline exercise covering allowlisted tool dispatch, argument validation, and structured error envelopes, see:
+
+- [Applied Lab Example](./applied-labs/r49-t003/example.py)
+- [Applied Lab Unit Tests](./applied-labs/r49-t003/test_example.py)
+
+### What the Fixture Demonstrates
+
+This fixture models the tool-invocation contract from this lesson (`add` tool name, numeric `a`/`b` argument schema, tool dispatch, and structured error envelopes) in pure Python:
+
+- **Explicit allowlist:** Only `add` and `multiply` exist in `ALLOWED_TOOLS`; unknown tool names return `UNKNOWN_TOOL` without executing any fallback tool.
+- **Numeric boundary decision:** `0`, negative numbers, and finite decimals (`int` and `float`) are accepted; booleans (`True`/`False`) are explicitly rejected even though `bool` subclasses `int` in Python; strings such as `"2"` are never coerced; non-finite floats (`NaN`, `inf`, `-inf`) and missing/extra keys are rejected with `VALIDATION_ERROR`.
+- **Independent expected-result comparison:** The unit tests and verification harness compare `dispatch_tool_call` outputs against an independent expected-result table (`(2, 3) -> 5`, `(2, 3) -> 6`, `(0, 0) -> 0`, `(-2.5, 4.0) -> 1.5`, `(-3, -4) -> 12`) without reusing implementation helpers, ensuring any arithmetic or dispatch regression is caught independently.
+- **Simulation boundary:** This is a local in-memory contract simulation, not a full MCP transport implementation—it omits `stdio`/HTTP streams, JSON-RPC initialization, and the `MCPServer` runtime.
+
+### Prerequisites and Execution Commands
+
+- **Prerequisites:** Python `3.8+` (standard library only; no external packages, API keys, downloaded models, or GPU required).
+
+Run the fixture from the repository root:
+
+```bash
+python3 03-GettingStarted/01-first-server/applied-labs/r49-t003/example.py
+```
+
+Run the unit tests from the repository root:
+
+```bash
+python3 -m unittest discover -s 03-GettingStarted/01-first-server/applied-labs/r49-t003 -p "test_*.py"
+```
+
+### Expected Output for Valid Calls and Example Structured Error
+
+```json
+{
+  "valid_calls": {
+    "add": {
+      "ok": true,
+      "is_error": false,
+      "tool": "add",
+      "arguments": {
+        "a": 2,
+        "b": 3
+      },
+      "result": 5,
+      "error": null
+    },
+    "multiply": {
+      "ok": true,
+      "is_error": false,
+      "tool": "multiply",
+      "arguments": {
+        "a": 2,
+        "b": 3
+      },
+      "result": 6,
+      "error": null
+    }
+  },
+  "error_cases_excerpt": {
+    "string_argument": {
+      "ok": false,
+      "is_error": true,
+      "tool": "add",
+      "arguments": {
+        "a": "2",
+        "b": 3
+      },
+      "result": null,
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Argument 'a' must be a finite int or float, got str."
+      }
+    }
+  }
+}
+```
+
 ## Key Takeaways
 
 - Setting up an MCP development environment is straightforward with language-specific SDKs
