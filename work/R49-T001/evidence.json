@@ -1,0 +1,259 @@
+{
+  "task_id": "R49-T001",
+  "environment": {
+    "python_version": "Python 3.14.7",
+    "python_executable": "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "test_tool": "Python stdlib unittest (Python 3.14.7)"
+  },
+  "unittest_discovery": {
+    "command": "python3 -m unittest discover -s 03-GettingStarted/14-sampling/applied-labs/r49-t001 -p \"test_*.py\"",
+    "exit_code": 0,
+    "test_count": 8,
+    "output": "test_approve_while_pending_sets_approved_and_completed_with_one_call (test_example.SamplingConsentMachineTests.test_approve_while_pending_sets_approved_and_completed_with_one_call) ... ok\ntest_conflicting_approval_after_denial_is_rejected_without_stub_call (test_example.SamplingConsentMachineTests.test_conflicting_approval_after_denial_is_rejected_without_stub_call) ... ok\ntest_conflicting_denial_after_approval_is_rejected_without_extra_call (test_example.SamplingConsentMachineTests.test_conflicting_denial_after_approval_is_rejected_without_extra_call) ... ok\ntest_demo_runner_is_deterministic (test_example.SamplingConsentMachineTests.test_demo_runner_is_deterministic) ... ok\ntest_deny_while_pending_sets_denied_without_execution_or_stub_call (test_example.SamplingConsentMachineTests.test_deny_while_pending_sets_denied_without_execution_or_stub_call) ... ok\ntest_initial_statuses_are_pending_with_zero_stub_calls (test_example.SamplingConsentMachineTests.test_initial_statuses_are_pending_with_zero_stub_calls) ... ok\ntest_repeated_approval_is_rejected_without_extra_call (test_example.SamplingConsentMachineTests.test_repeated_approval_is_rejected_without_extra_call) ... ok\ntest_repeated_denial_is_rejected_without_stub_call (test_example.SamplingConsentMachineTests.test_repeated_denial_is_rejected_without_stub_call) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK"
+  },
+  "example_cli": {
+    "command": "python3 03-GettingStarted/14-sampling/applied-labs/r49-t001/example.py",
+    "exit_code": 0,
+    "passed": true,
+    "expected_output": {
+      "approve_flow": {
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "request_id": "req-blog-summary-001",
+        "server_name": "blog-server",
+        "model_hint": "gpt-5.1",
+        "consent_status": "approved",
+        "request_status": "completed",
+        "stub_call_count": 1,
+        "history": [
+          {
+            "consent_status": "pending",
+            "request_status": "pending"
+          },
+          {
+            "consent_status": "approved",
+            "request_status": "completed"
+          }
+        ],
+        "response": {
+          "role": "assistant",
+          "text": "Deterministic stub abstract: Python was named after Monty Python's Flying Circus rather than the snake.",
+          "model": "local-stub-model",
+          "stop_reason": "endTurn"
+        },
+        "denial_reason": null
+      },
+      "deny_flow": {
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "request_id": "req-blog-summary-001",
+        "server_name": "blog-server",
+        "model_hint": "gpt-5.1",
+        "consent_status": "denied",
+        "request_status": "pending",
+        "stub_call_count": 0,
+        "history": [
+          {
+            "consent_status": "pending",
+            "request_status": "pending"
+          },
+          {
+            "consent_status": "denied",
+            "request_status": "pending"
+          }
+        ],
+        "response": null,
+        "denial_reason": "User declined sampling request in client prompt."
+      }
+    },
+    "actual_output": {
+      "approve_flow": {
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "request_id": "req-blog-summary-001",
+        "server_name": "blog-server",
+        "model_hint": "gpt-5.1",
+        "consent_status": "approved",
+        "request_status": "completed",
+        "stub_call_count": 1,
+        "history": [
+          {
+            "consent_status": "pending",
+            "request_status": "pending"
+          },
+          {
+            "consent_status": "approved",
+            "request_status": "completed"
+          }
+        ],
+        "response": {
+          "role": "assistant",
+          "text": "Deterministic stub abstract: Python was named after Monty Python's Flying Circus rather than the snake.",
+          "model": "local-stub-model",
+          "stop_reason": "endTurn"
+        },
+        "denial_reason": null
+      },
+      "deny_flow": {
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "request_id": "req-blog-summary-001",
+        "server_name": "blog-server",
+        "model_hint": "gpt-5.1",
+        "consent_status": "denied",
+        "request_status": "pending",
+        "stub_call_count": 0,
+        "history": [
+          {
+            "consent_status": "pending",
+            "request_status": "pending"
+          },
+          {
+            "consent_status": "denied",
+            "request_status": "pending"
+          }
+        ],
+        "response": null,
+        "denial_reason": "User declined sampling request in client prompt."
+      }
+    }
+  },
+  "scenario_probes": [
+    {
+      "scenario": "normal_approval",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "DEFAULT_FIXTURE_REQUEST -> approve()",
+      "expected_output": {
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "consent_status": "approved",
+        "request_status": "completed",
+        "stub_call_count": 1,
+        "response_model": "local-stub-model",
+        "response_stop_reason": "endTurn"
+      },
+      "actual_output": {
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "consent_status": "approved",
+        "request_status": "completed",
+        "stub_call_count": 1,
+        "response_model": "local-stub-model",
+        "response_stop_reason": "endTurn"
+      }
+    },
+    {
+      "scenario": "normal_denial",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "DEFAULT_FIXTURE_REQUEST -> deny()",
+      "expected_output": {
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "consent_status": "denied",
+        "request_status": "pending",
+        "stub_call_count": 0,
+        "response": null
+      },
+      "actual_output": {
+        "initial_consent_status": "pending",
+        "initial_request_status": "pending",
+        "consent_status": "denied",
+        "request_status": "pending",
+        "stub_call_count": 0,
+        "response": null
+      }
+    },
+    {
+      "scenario": "boundary_repeated_approval",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "DEFAULT_FIXTURE_REQUEST -> approve() -> approve()",
+      "expected_output": {
+        "rejected_with": "InvalidConsentTransitionError",
+        "consent_status": "approved",
+        "request_status": "completed",
+        "stub_call_count": 1
+      },
+      "actual_output": {
+        "rejected_with": "InvalidConsentTransitionError",
+        "consent_status": "approved",
+        "request_status": "completed",
+        "stub_call_count": 1
+      }
+    },
+    {
+      "scenario": "boundary_repeated_denial",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "DEFAULT_FIXTURE_REQUEST -> deny() -> deny()",
+      "expected_output": {
+        "rejected_with": "InvalidConsentTransitionError",
+        "consent_status": "denied",
+        "request_status": "pending",
+        "stub_call_count": 0
+      },
+      "actual_output": {
+        "rejected_with": "InvalidConsentTransitionError",
+        "consent_status": "denied",
+        "request_status": "pending",
+        "stub_call_count": 0
+      }
+    },
+    {
+      "scenario": "boundary_conflicting_deny_after_approve",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "DEFAULT_FIXTURE_REQUEST -> approve() -> deny()",
+      "expected_output": {
+        "rejected_with": "InvalidConsentTransitionError",
+        "consent_status": "approved",
+        "request_status": "completed",
+        "stub_call_count": 1
+      },
+      "actual_output": {
+        "rejected_with": "InvalidConsentTransitionError",
+        "consent_status": "approved",
+        "request_status": "completed",
+        "stub_call_count": 1
+      }
+    },
+    {
+      "scenario": "boundary_conflicting_approve_after_deny",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "DEFAULT_FIXTURE_REQUEST -> deny() -> approve()",
+      "expected_output": {
+        "rejected_with": "InvalidConsentTransitionError",
+        "consent_status": "denied",
+        "request_status": "pending",
+        "stub_call_count": 0,
+        "response": null
+      },
+      "actual_output": {
+        "rejected_with": "InvalidConsentTransitionError",
+        "consent_status": "denied",
+        "request_status": "pending",
+        "stub_call_count": 0,
+        "response": null
+      }
+    }
+  ],
+  "deliberate_failure_check": {
+    "command": "python3 work/R49-T001/deliberate_failure_check.py -v",
+    "expected_exit_code": "nonzero (!= 0)",
+    "actual_exit_code": 1,
+    "input": "approve() once, then deliberately assert stub.call_count == 2",
+    "expected_vs_actual": "AssertionError: 1 != 2",
+    "passed_expectation_of_failure": true,
+    "output": "test_deliberate_wrong_expected_stub_call_count (__main__.DeliberateWrongExpectationTest.test_deliberate_wrong_expected_stub_call_count) ... FAIL\n\n======================================================================\nFAIL: test_deliberate_wrong_expected_stub_call_count (__main__.DeliberateWrongExpectationTest.test_deliberate_wrong_expected_stub_call_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/strt56/Desktop/new/mcp-for-beginners/work/R49-T001/deliberate_failure_check.py\", line 28, in test_deliberate_wrong_expected_stub_call_count\n    self.assertEqual(stub.call_count, 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)"
+  }
+}
