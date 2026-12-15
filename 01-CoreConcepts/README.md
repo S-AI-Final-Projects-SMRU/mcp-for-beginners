@@ -770,6 +770,50 @@ Design a simple MCP tool that would be useful in your domain. Define:
 
 ---
 
+## Applied Lab: Capability Negotiation and Feature Gating (R49-T010)
+
+For a self-contained offline simulation of capability intersection and pre-dispatch feature gating, see:
+
+- [Applied Lab Directory](./applied-labs/r49-t010/)
+- [Applied Lab Example](./applied-labs/r49-t010/example.py)
+- [Applied Lab Unit Tests](./applied-labs/r49-t010/test_example.py)
+
+### Capability Intersection and Pre-Dispatch Gating
+
+- **Client fixture:** `{"tools", "resources"}`
+- **Server fixture:** `{"tools", "prompts"}`
+- **Negotiated output:** `{"tools"}` (computed via set intersection in `negotiate_capabilities`)
+- **Supported invocation (`tools`):** `{"ok": true, "capability": "tools", "result": "tool executed"}`
+- **Rejected invocation (`resources`):** `{"ok": false, "capability": "resources", "error": {"code": "CAPABILITY_NOT_NEGOTIATED", "message": "Capability 'resources' was not negotiated."}}`
+- **Pre-dispatch enforcement:** `invoke_capability` checks the negotiated set immediately before calling the dispatcher, so `resources` is rejected with zero dispatcher calls.
+- **Simulation boundary:** This is a deterministic local simulation/mock using Python `3` and the standard library only, not a full MCP protocol or transport implementation.
+
+### Prerequisites and Commands
+
+Run from the repository root (`Python 3`, standard library only):
+
+```bash
+python3 01-CoreConcepts/applied-labs/r49-t010/example.py
+```
+
+```bash
+python3 -m unittest discover -s 01-CoreConcepts/applied-labs/r49-t010 -p "test_*.py"
+```
+
+### Applied Questions
+
+1. **Predict an output:** Given client capabilities `{"tools", "resources"}` and server capabilities `{"tools", "prompts"}`, what negotiated capability set is produced?
+   - **Answer:** `{"tools"}`
+   - **Rationale:** Negotiation uses set intersection; only `tools` is present in both sets.
+2. **Diagnose a failure:** Why is a `resources` invocation rejected even though the client originally advertised support for resources?
+   - **Answer:** Because `resources` is not in the negotiated capability set; the server did not advertise it, so the invocation must be rejected before dispatch.
+   - **Rationale:** Client-side support alone does not establish that a capability is jointly available.
+3. **Choose a boundary policy:** Where should the implementation reject an invocation of a capability that was not negotiated?
+   - **Answer:** At the invocation boundary, immediately before dispatch.
+   - **Rationale:** Checking only during initial negotiation is insufficient if later invocation code does not enforce the negotiated set.
+
+---
+
 ## What's next
 
 Next: [Chapter 2: Security](../02-Security/README.md)

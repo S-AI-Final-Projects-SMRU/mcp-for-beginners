@@ -1,0 +1,118 @@
+{
+  "task_id": "R49-T010",
+  "environment": {
+    "python_version": "Python 3.14.7",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "test_tool": "Python stdlib unittest (Python 3.14.7)"
+  },
+  "unittest_discovery": {
+    "command": "python3 -m unittest discover -s 01-CoreConcepts/applied-labs/r49-t010 -p \"test_*.py\"",
+    "exit_code": 0,
+    "test_count": 9,
+    "output": "test_applied_question_1_predict_output (test_example.CapabilityNegotiationTests.test_applied_question_1_predict_output) ... ok\ntest_applied_question_2_diagnose_failure (test_example.CapabilityNegotiationTests.test_applied_question_2_diagnose_failure) ... ok\ntest_applied_question_3_boundary_policy (test_example.CapabilityNegotiationTests.test_applied_question_3_boundary_policy) ... ok\ntest_empty_and_multi_capability_intersections (test_example.CapabilityNegotiationTests.test_empty_and_multi_capability_intersections) ... ok\ntest_exact_fixture_negotiation_produces_tools (test_example.CapabilityNegotiationTests.test_exact_fixture_negotiation_produces_tools) ... ok\ntest_malformed_capability_inputs_are_rejected (test_example.CapabilityNegotiationTests.test_malformed_capability_inputs_are_rejected) ... ok\ntest_rejected_request_followed_by_valid_request_works_independently (test_example.CapabilityNegotiationTests.test_rejected_request_followed_by_valid_request_works_independently) ... ok\ntest_resources_invocation_rejected_before_dispatch (test_example.CapabilityNegotiationTests.test_resources_invocation_rejected_before_dispatch) ... ok\ntest_tools_invocation_succeeds_and_calls_dispatcher_once (test_example.CapabilityNegotiationTests.test_tools_invocation_succeeds_and_calls_dispatcher_once) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.000s\n\nOK"
+  },
+  "example_cli": {
+    "command": "python3 01-CoreConcepts/applied-labs/r49-t010/example.py",
+    "exit_code": 0,
+    "actual_output": {
+      "client_capabilities": [
+        "resources",
+        "tools"
+      ],
+      "server_capabilities": [
+        "prompts",
+        "tools"
+      ],
+      "negotiated_capabilities": [
+        "tools"
+      ],
+      "tools_invocation": {
+        "ok": true,
+        "capability": "tools",
+        "result": "tool executed"
+      },
+      "resources_invocation": {
+        "ok": false,
+        "capability": "resources",
+        "error": {
+          "code": "CAPABILITY_NOT_NEGOTIATED",
+          "message": "Capability 'resources' was not negotiated."
+        }
+      }
+    }
+  },
+  "scenario_probes": [
+    {
+      "scenario": "q1_predict_negotiated_set",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "{'tools', 'resources'} & {'tools', 'prompts'}",
+      "expected_output": {
+        "negotiated": [
+          "tools"
+        ]
+      },
+      "actual_output": {
+        "negotiated": [
+          "tools"
+        ]
+      }
+    },
+    {
+      "scenario": "q2_diagnose_resources_rejection",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "invoke_capability('resources', {'tools'}, spy)",
+      "expected_output": {
+        "ok": false,
+        "error_code": "CAPABILITY_NOT_NEGOTIATED",
+        "dispatcher_calls": []
+      },
+      "actual_output": {
+        "ok": false,
+        "error_code": "CAPABILITY_NOT_NEGOTIATED",
+        "dispatcher_calls": []
+      }
+    },
+    {
+      "scenario": "q3_boundary_policy_and_isolation",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "invoke('resources') then invoke('tools') with spy",
+      "expected_output": {
+        "unsupported_calls": 0,
+        "supported_calls": 1,
+        "tools_ok": true,
+        "tools_result": "tool executed"
+      },
+      "actual_output": {
+        "unsupported_calls": 0,
+        "supported_calls": 1,
+        "tools_ok": true,
+        "tools_result": "tool executed"
+      }
+    },
+    {
+      "scenario": "empty_capability_set_boundary",
+      "fresh_process": true,
+      "exit_code": 0,
+      "passed": true,
+      "input": "negotiate_capabilities(set(), {'tools'})",
+      "expected_output": {
+        "negotiated": []
+      },
+      "actual_output": {
+        "negotiated": []
+      }
+    }
+  ],
+  "deliberate_failure_check": {
+    "command": "python3 work/R49-T010/deliberate_failure_check.py -v",
+    "actual_exit_code": 1,
+    "expected_vs_actual": "AssertionError: Items in the second set but not the first:",
+    "output": "test_deliberate_wrong_expected_negotiated_set (__main__.DeliberateWrongNegotiationTest.test_deliberate_wrong_expected_negotiated_set) ... FAIL\n\n======================================================================\nFAIL: test_deliberate_wrong_expected_negotiated_set (__main__.DeliberateWrongNegotiationTest.test_deliberate_wrong_expected_negotiated_set)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/strt56/Desktop/new/mcp-for-beginners/work/R49-T010/deliberate_failure_check.py\", line 24, in test_deliberate_wrong_expected_negotiated_set\n    self.assertEqual(actual, {\"tools\", \"resources\"})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'resources'\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (failures=1)"
+  }
+}
